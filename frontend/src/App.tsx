@@ -19,11 +19,34 @@ import { Precio } from './paginas/Precio';
  * cualquier camino que no sea de la API. Se usa `<a href>` en los enlaces para que la ruta siga siendo copiable;
  * aquí se interceptan los clics internos para no recargar la SPA.
  */
+// Título de la pestaña por ruta: en una SPA que comparte `index.html`, si no se fija aquí todas las
+// páginas interiores lucen «Account» en el historial y en las pestañas.
+const TITULOS: Record<string, string> = {
+  '/': 'SORFELD — Audio Instruments',
+  '/price': 'SORFELD // Price',
+  '/downloads': 'SORFELD // Downloads',
+  '/account': 'SORFELD // Account',
+  '/changelog': 'SORFELD // Changelog',
+  '/login': 'SORFELD // Sign in',
+  '/register': 'SORFELD // Create account',
+  '/verify': 'SORFELD // Confirm email',
+  '/auth/verify': 'SORFELD // Confirm email',
+  '/forgot': 'SORFELD // Reset password',
+  '/reset': 'SORFELD // Reset password',
+  '/auth/reset': 'SORFELD // Reset password',
+  '/reset-password': 'SORFELD // Reset password',
+  '/auth/plugin': 'SORFELD // Activate device',
+  '/legal/terms': 'SORFELD // Terms',
+  '/legal/eula': 'SORFELD // Terms',
+  '/legal/privacy': 'SORFELD // Privacy',
+  '/legal/refunds': 'SORFELD // Refunds',
+};
+
 export function App() {
   const ruta = useRuta();
 
   useEffect(() => {
-    fijarTitulo(ruta.camino === '/' ? 'SORFELD' : 'SORFELD // Account');
+    fijarTitulo(TITULOS[ruta.camino] ?? 'SORFELD // Not found');
     alPrincipio();
   }, [ruta.camino]);
 
@@ -42,10 +65,14 @@ function contenido(ruta: ReturnType<typeof useRuta>) {
       return <Entrar ruta={ruta} />;
     case '/register':
       return <Registrar ruta={ruta} />;
+    // El backend manda los enlaces del correo con `/auth/...` (src/rutas/auth.rs); los alias cortos se
+    // mantienen porque hay enlaces ya enviados con ellos.
     case '/verify':
+    case '/auth/verify':
       return <Verificar ruta={ruta} />;
     case '/forgot':
     case '/reset':
+    case '/auth/reset':
     case '/reset-password':
       return <Recuperar ruta={ruta} />;
     case '/account':
