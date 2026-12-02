@@ -1,0 +1,25 @@
+@font-face {
+  font-family: 'Departure Mono';
+  src: url('../fuentes/DepartureMono-Regular.woff2') format('woff2');
+  font-display: block;
+}
+
+:root {
+  --bg: #ffffff;
+  --paper: #ffffff;
+  --ink: #1a1a1d;
+  --muted: #5c5c62;
+  --line: #1a1a1d;
+  --hair: rgba(26, 26, 29, 0.22);
+  --velo: rgba(255, 255, 255, 0.8);
+  --panel-glass: rgba(255, 255, 255, 0.88);
+  --btn-glass: rgba(255, 255, 255, 0.72);
+  --font-mono: 'Departure Mono', ui-monospace, Consolas, monospace;
+  --text-xs: 10px;
+  --text-sm: 11px;
+  --text-md: 12px;
+  --text-lg: 13px;
+  --text-xl: 18px;
+  --text-price: 32px;
+  --radius-none: 0px;
+}
