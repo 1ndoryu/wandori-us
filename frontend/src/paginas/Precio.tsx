@@ -14,7 +14,7 @@ const TEXTOS = {
   en: {
     titulo: 'All Access',
     cifra: PRECIO,
-    sub: '14-day free trial. No credit card required. One subscription unlocks every Wandori.US instrument.',
+    sub: '14-day free trial. No credit card required. One subscription unlocks every Wandorius instrument.',
     puntos: [
       'Gramo + Replica + upcoming instruments',
       'Windows 10/11 (VST3 64-bit & Standalone)',
@@ -24,12 +24,12 @@ const TEXTOS = {
     cuenta: 'Manage your account',
     probar: 'Start 14-day free trial',
     verDescargas: 'See downloads',
-    letra: 'Audio produced with Wandori.US instruments is 100% royalty free. Prices may change with notice before the next billing period.',
+    letra: 'Audio produced with Wandorius instruments is 100% royalty free. Prices may change with notice before the next billing period.',
   },
   es: {
     titulo: 'Todo incluido',
     cifra: PRECIO,
-    sub: 'Prueba gratis de 14 días. Sin tarjeta. Una suscripción abre todos los instrumentos de Wandori.US.',
+    sub: 'Prueba gratis de 14 días. Sin tarjeta. Una suscripción abre todos los instrumentos de Wandorius.',
     puntos: [
       'Gramo + Replica + próximos instrumentos',
       'Windows 10/11 (VST3 de 64 bits y programa independiente)',
@@ -39,7 +39,7 @@ const TEXTOS = {
     cuenta: 'Gestionar tu cuenta',
     probar: 'Empezar prueba gratis de 14 días',
     verDescargas: 'Ver descargas',
-    letra: 'El audio hecho con instrumentos de Wandori.US está libre de royalties al 100 %. Los precios pueden cambiar con aviso antes del siguiente periodo de cobro.',
+    letra: 'El audio hecho con instrumentos de Wandorius está libre de royalties al 100 %. Los precios pueden cambiar con aviso antes del siguiente periodo de cobro.',
   },
 } as const;
 

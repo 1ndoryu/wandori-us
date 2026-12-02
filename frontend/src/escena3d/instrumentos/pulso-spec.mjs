@@ -245,7 +245,7 @@ export function pintarPlacaPulso(c, estado) {
   c.font = 'bold 11.5px "Departure Mono", monospace';
   c.textBaseline = 'middle';
   c.textAlign = 'left';
-  c.fillText('PULSO  //  WANDORI.US  v0.1.0', 14, 13.5);
+  c.fillText('PULSO  //  WANDORIUS  v0.1.0', 14, 13.5);
   c.textAlign = 'right';
   c.fillText('—    ×', ANCHO - 18, 13.5);
 

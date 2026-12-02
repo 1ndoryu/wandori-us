@@ -24,24 +24,24 @@ import { Precio } from './paginas/Precio';
 // Título de la pestaña por ruta: en una SPA que comparte `index.html`, si no se fija aquí todas las
 // páginas interiores lucen «Account» en el historial y en las pestañas.
 const TITULOS: Record<string, Record<Idioma, string>> = {
-  '/': { en: 'WANDORI.US — Audio Instruments', es: 'WANDORI.US — Instrumentos de audio' },
-  '/price': { en: 'WANDORI.US // Price', es: 'WANDORI.US // Precio' },
-  '/downloads': { en: 'WANDORI.US // Downloads', es: 'WANDORI.US // Descargas' },
-  '/account': { en: 'WANDORI.US // Account', es: 'WANDORI.US // Cuenta' },
-  '/changelog': { en: 'WANDORI.US // Changelog', es: 'WANDORI.US // Cambios' },
-  '/login': { en: 'WANDORI.US // Sign in', es: 'WANDORI.US // Entrar' },
-  '/register': { en: 'WANDORI.US // Create account', es: 'WANDORI.US // Crear cuenta' },
-  '/verify': { en: 'WANDORI.US // Confirm email', es: 'WANDORI.US // Confirmar correo' },
-  '/auth/verify': { en: 'WANDORI.US // Confirm email', es: 'WANDORI.US // Confirmar correo' },
-  '/forgot': { en: 'WANDORI.US // Reset password', es: 'WANDORI.US // Restablecer contraseña' },
-  '/reset': { en: 'WANDORI.US // Reset password', es: 'WANDORI.US // Restablecer contraseña' },
-  '/auth/reset': { en: 'WANDORI.US // Reset password', es: 'WANDORI.US // Restablecer contraseña' },
-  '/reset-password': { en: 'WANDORI.US // Reset password', es: 'WANDORI.US // Restablecer contraseña' },
-  '/auth/plugin': { en: 'WANDORI.US // Activate device', es: 'WANDORI.US // Activar equipo' },
-  '/legal/terms': { en: 'WANDORI.US // Terms', es: 'WANDORI.US // Términos' },
-  '/legal/eula': { en: 'WANDORI.US // Terms', es: 'WANDORI.US // Términos' },
-  '/legal/privacy': { en: 'WANDORI.US // Privacy', es: 'WANDORI.US // Privacidad' },
-  '/legal/refunds': { en: 'WANDORI.US // Refunds', es: 'WANDORI.US // Reembolsos' },
+  '/': { en: 'WANDORIUS — Audio Instruments', es: 'WANDORIUS — Instrumentos de audio' },
+  '/price': { en: 'WANDORIUS // Price', es: 'WANDORIUS // Precio' },
+  '/downloads': { en: 'WANDORIUS // Downloads', es: 'WANDORIUS // Descargas' },
+  '/account': { en: 'WANDORIUS // Account', es: 'WANDORIUS // Cuenta' },
+  '/changelog': { en: 'WANDORIUS // Changelog', es: 'WANDORIUS // Cambios' },
+  '/login': { en: 'WANDORIUS // Sign in', es: 'WANDORIUS // Entrar' },
+  '/register': { en: 'WANDORIUS // Create account', es: 'WANDORIUS // Crear cuenta' },
+  '/verify': { en: 'WANDORIUS // Confirm email', es: 'WANDORIUS // Confirmar correo' },
+  '/auth/verify': { en: 'WANDORIUS // Confirm email', es: 'WANDORIUS // Confirmar correo' },
+  '/forgot': { en: 'WANDORIUS // Reset password', es: 'WANDORIUS // Restablecer contraseña' },
+  '/reset': { en: 'WANDORIUS // Reset password', es: 'WANDORIUS // Restablecer contraseña' },
+  '/auth/reset': { en: 'WANDORIUS // Reset password', es: 'WANDORIUS // Restablecer contraseña' },
+  '/reset-password': { en: 'WANDORIUS // Reset password', es: 'WANDORIUS // Restablecer contraseña' },
+  '/auth/plugin': { en: 'WANDORIUS // Activate device', es: 'WANDORIUS // Activar equipo' },
+  '/legal/terms': { en: 'WANDORIUS // Terms', es: 'WANDORIUS // Términos' },
+  '/legal/eula': { en: 'WANDORIUS // Terms', es: 'WANDORIUS // Términos' },
+  '/legal/privacy': { en: 'WANDORIUS // Privacy', es: 'WANDORIUS // Privacidad' },
+  '/legal/refunds': { en: 'WANDORIUS // Refunds', es: 'WANDORIUS // Reembolsos' },
 };
 
 export function App() {
@@ -52,7 +52,7 @@ export function App() {
   useEffect(() => {
     // El título de la pestaña sigue al idioma: en una SPA que comparte `index.html`, si no se fija aquí todas
     // las páginas interiores lucen lo mismo en el historial, y al conmutar se quedaría en el idioma anterior.
-    fijarTitulo(TITULOS[ruta.camino]?.[idioma] ?? `WANDORI.US // ${t.noEncontrada}`);
+    fijarTitulo(TITULOS[ruta.camino]?.[idioma] ?? `WANDORIUS // ${t.noEncontrada}`);
     alPrincipio();
   }, [ruta.camino, idioma, t.noEncontrada]);
 

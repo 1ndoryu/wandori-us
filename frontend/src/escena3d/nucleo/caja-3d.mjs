@@ -12,7 +12,7 @@ export function construirCajaVst(THREE, opciones) {
     grosor = APARIENCIA_DEFECTO.grosorCaja,
     escala = ESCALA_UI,
     nombre = 'VST',
-    serie = 'WANDORI.US // 01',
+    serie = 'WANDORIUS // 01',
     subtituloTrasero = '24-BIT AUDIO ENGINE',
     lienzoFrontal,
   } = opciones;
@@ -139,7 +139,7 @@ function agregarBaseInferior(THREE, raiz, mats, W, D, H, nombre, serie, subtitul
   bctx.fillStyle = '#52525b';
   bctx.font = '10px "Departure Mono", monospace';
   bctx.fillText(`${nombre.toUpperCase()} — ${subtituloTrasero}`, 256, 164);
-  bctx.fillText('DESIGNED BY WANDORI.US · WINDOWS VST3 / STANDALONE', 256, 186);
+  bctx.fillText('DESIGNED BY WANDORIUS · WINDOWS VST3 / STANDALONE', 256, 186);
 
   const texBase = new THREE.CanvasTexture(baseCanvas);
   texBase.colorSpace = THREE.SRGBColorSpace;

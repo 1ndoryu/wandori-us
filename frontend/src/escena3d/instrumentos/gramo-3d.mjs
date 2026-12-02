@@ -80,7 +80,7 @@ export function crearGramo3D(THREE, opciones = {}) {
     grosor: opciones.grosor,
     escala,
     nombre: 'Gramo',
-    serie: 'GRAMO // WANDORI.US // 01',
+    serie: 'GRAMO // WANDORIUS // 01',
     subtituloTrasero: 'GRANULAR SYNTHESIS ENGINE · 16 CELLS',
     lienzoFrontal,
   });

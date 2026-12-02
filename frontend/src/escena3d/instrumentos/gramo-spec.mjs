@@ -56,7 +56,7 @@ export function pintarPlacaGramo(c, estado) {
   c.font = 'bold 11.5px "Departure Mono", monospace';
   c.textBaseline = 'middle';
   c.textAlign = 'left';
-  c.fillText('GRAMO  //  WANDORI.US  v0.1.0', 14, 13.5);
+  c.fillText('GRAMO  //  WANDORIUS  v0.1.0', 14, 13.5);
 
   [740, 770, 916, 946, 1028, 1074].forEach((sx) => {
     c.beginPath();

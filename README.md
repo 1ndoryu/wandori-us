@@ -1,6 +1,6 @@
-# Wandori.US
+# Wandorius
 
-Plataforma web de Wandori.US: registro/licencias de los plugins VST (Replica, Gramo, Pulso y Separador), descargas y suscripción. Backend en Rust (Axum + SQLx/Postgres) sobre el framework `glory-rs` (submódulo) y frontend React + Vite.
+Plataforma web de Wandorius: registro/licencias de los plugins VST (Replica, Gramo, Pulso y Separador), descargas y suscripción. Backend en Rust (Axum + SQLx/Postgres) sobre el framework `glory-rs` (submódulo) y frontend React + Vite.
 
 ## Estado
 

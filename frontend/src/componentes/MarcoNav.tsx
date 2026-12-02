@@ -20,7 +20,7 @@ export function MarcoNav({ usuario }: { usuario: Usuario | null }) {
       <div className="nav__izq">
         <button type="button" className="logo" aria-label={t.volverAlInicio} onClick={() => ir('/')}>
           <span className="logo__marca" aria-hidden="true" />
-          <span>WANDORI.US</span>
+          <span>WANDORIUS</span>
         </button>
         <a className="nav__link" href="/price">
           {t.precio}

@@ -2,7 +2,7 @@
 name = "wandorius"
 version = "0.1.0"
 edition = "2021"
-description = "Wandori.US backend — licencias y descargas de los plugins VST"
+description = "Wandorius backend — licencias y descargas de los plugins VST"
 license = "MIT"
 
 # El binario arranca el servidor; la lib expone el router para los tests.

@@ -42,7 +42,7 @@ export function Portada() {
     <>
       {estado.errorWebGL ? (
         <div className="fallback-3d">
-          <span>WANDORI.US // {vstActual.nombre}</span>
+          <span>WANDORIUS // {vstActual.nombre}</span>
           <span>{t.sinWebgl}</span>
         </div>
       ) : (

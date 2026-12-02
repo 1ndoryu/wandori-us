@@ -54,7 +54,7 @@ export function crearSeparador3D(THREE, opciones = {}) {
     grosor: opciones.grosor,
     escala,
     nombre: 'Separador',
-    serie: 'SEPARADOR // WANDORI.US // 04',
+    serie: 'SEPARADOR // WANDORIUS // 04',
     subtituloTrasero: 'STEM SEPARATION · 6 TRACKS',
     lienzoFrontal,
   });

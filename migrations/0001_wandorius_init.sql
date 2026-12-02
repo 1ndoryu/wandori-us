@@ -80,7 +80,7 @@ CREATE TABLE devices (
 );
 CREATE INDEX idx_devices_user_active ON devices (user_id) WHERE revoked_at IS NULL;
 
--- 8. Catálogo de plugins Wandori.US
+-- 8. Catálogo de plugins Wandorius
 CREATE TABLE plugins (
     slug          TEXT PRIMARY KEY, -- 'replica','gramo','pulso','separador'
     name          TEXT NOT NULL,

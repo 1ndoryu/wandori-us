@@ -12,7 +12,7 @@ const TEXTOS = {
     sujecion: (
       <>
         <p>
-          Wandori.US sells licences for audio plugins. An account with a confirmed email is required to download and
+          Wandorius sells licences for audio plugins. An account with a confirmed email is required to download and
           activate them.
         </p>
         <h3 className="legal__titulo">Licence</h3>
@@ -67,7 +67,7 @@ const TEXTOS = {
     sujecion: (
       <>
         <p>
-          Wandori.US vende licencias de plugins de audio. Para descargarlos y activarlos hace falta una cuenta con el
+          Wandorius vende licencias de plugins de audio. Para descargarlos y activarlos hace falta una cuenta con el
           correo confirmado.
         </p>
         <h3 className="legal__titulo">Licencia</h3>

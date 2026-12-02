@@ -18,8 +18,8 @@ pub enum Aviso<'a> {
 impl Aviso<'_> {
     fn asunto(&self) -> &'static str {
         match self {
-            Aviso::Verificar { .. } => "Confirma tu correo en Wandori.US",
-            Aviso::Recuperar { .. } => "Recupera tu contraseña de Wandori.US",
+            Aviso::Verificar { .. } => "Confirma tu correo en Wandorius",
+            Aviso::Recuperar { .. } => "Recupera tu contraseña de Wandorius",
         }
     }
 
@@ -28,7 +28,7 @@ impl Aviso<'_> {
             Aviso::Verificar { enlace } => ("Confirma tu correo para activar la prueba de 14 días:", enlace),
             Aviso::Recuperar { enlace } => ("Abre este enlace para elegir una contraseña nueva:", enlace),
         };
-        format!("{intro}\n\n{enlace}\n\nSi no fuiste tú, ignora este mensaje.\n— Wandori.US")
+        format!("{intro}\n\n{enlace}\n\nSi no fuiste tú, ignora este mensaje.\n— Wandorius")
     }
 }
 

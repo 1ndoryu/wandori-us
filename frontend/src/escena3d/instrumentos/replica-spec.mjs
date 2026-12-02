@@ -147,7 +147,7 @@ export function pintarPlacaReplica(c) {
   c.font = 'bold 11px "Departure Mono", monospace';
   c.textBaseline = 'middle';
   c.textAlign = 'left';
-  c.fillText('REPLICA  //  WANDORI.US  v0.1.0', 16, 13.5);
+  c.fillText('REPLICA  //  WANDORIUS  v0.1.0', 16, 13.5);
   c.textAlign = 'right';
   c.fillText('—    ×', ANCHO - 18, 13.5);
 
