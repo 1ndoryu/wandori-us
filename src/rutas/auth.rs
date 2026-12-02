@@ -30,6 +30,8 @@ pub struct Registro {
     email: String,
     password: String,
     locale: Option<String>,
+    /// Ruta a la que volver tras confirmar (`/auth/plugin?…`). Solo interna.
+    volver: Option<String>,
 }
 
 pub async fn registro(
@@ -62,7 +64,9 @@ pub async fn registro(
     .await?;
 
     match id {
-        Some(id) => emitir_token(&e, id, "verify_email", Duration::hours(VERIFICAR_HORAS)).await?,
+        Some(id) => {
+            emitir_token(&e, id, "verify_email", Duration::hours(VERIFICAR_HORAS), volver_interno(cuerpo.volver.as_deref())).await?
+        }
         None => tracing::info!(correo = %email, "registro repetido: se ignora sin decirlo al cliente"),
     }
     Ok((StatusCode::CREATED, Json(json!({ "ok": true }))).into_response())
@@ -74,6 +78,7 @@ async fn emitir_token(
     usuario: Uuid,
     proposito: &'static str,
     vida: Duration,
+    volver: Option<&str>,
 ) -> Resultado<()> {
     let token = token_aleatorio();
     sqlx::query(
@@ -88,7 +93,11 @@ async fn emitir_token(
     .await?;
 
     let ruta = match proposito {
-        "verify_email" => format!("/auth/verify?token={token}"),
+        // `volver` viaja dentro del enlace: tras confirmar, la web vuelve al plugin que la abrió.
+        "verify_email" => match volver {
+            Some(v) => format!("/auth/verify?token={token}&volver={}", urlencode(v)),
+            None => format!("/auth/verify?token={token}"),
+        },
         _ => format!("/auth/reset?token={token}"),
     };
     let destino = enlace(e, &ruta);
@@ -116,6 +125,7 @@ pub struct Token {
 
 pub async fn verificar_correo(
     State(e): State<Estado>,
+    jar: CookieJar,
     cabeceras: HeaderMap,
     Json(cuerpo): Json<Token>,
 ) -> Resultado<Response> {
@@ -126,7 +136,10 @@ pub async fn verificar_correo(
         .execute(&e.bd)
         .await?;
     marcar_usado(&e, &cuerpo.token, "verify_email").await?;
-    Ok(Json(json!({ "ok": true })).into_response())
+    // Confirmar el correo deja la sesión iniciada: el plugin que abrió la web continúa sin volver a escribir
+    // la contraseña, y es el mismo permiso que ya da el enlace (llegó al buzón de la usuaria).
+    let jar = jar.add(sesion::cookie(&e.cfg.session_secret, usuario, cookie_segura(&e)));
+    Ok((jar, Json(json!({ "ok": true }))).into_response())
 }
 
 /// Devuelve el usuario dueño de un token vigente y sin usar.
@@ -217,7 +230,7 @@ pub async fn olvide(
         .fetch_optional(&e.bd)
         .await
     {
-        emitir_token(&e, id, "reset_password", Duration::minutes(RESET_MINUTOS)).await?;
+        emitir_token(&e, id, "reset_password", Duration::minutes(RESET_MINUTOS), None).await?;
     }
     // Siempre 200: la respuesta no debe decir si el correo existe (§3.2).
     Ok(Json(json!({ "ok": true })).into_response())
@@ -292,4 +305,20 @@ pub async fn yo(State(e): State<Estado>, jar: CookieJar) -> Resultado<Json<Value
         "active_devices_count": activos,
         "max_devices": super::MAX_DISPOSITIVOS,
     })))
+}
+
+/// Solo rutas internas: `//otro.sitio` y `https://…` se descartan para que el enlace del correo no sea un
+/// redirector abierto. Cualquier cosa rara simplemente no lleva `volver`.
+fn volver_interno(valor: Option<&str>) -> Option<&str> {
+    valor.filter(|v| v.starts_with('/') && !v.starts_with("//") && v.len() <= 300)
+}
+
+/// Escapa un valor para la cadena de consulta (`/auth/plugin?port=…&state=…` trae `&` y `=`).
+fn urlencode(v: &str) -> String {
+    v.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
 }

@@ -15,4 +15,6 @@ export interface Registro {
   /** @minLength 8 */
   password: string;
   locale?: RegistroLocale;
+  /** Ruta interna a la que volver tras confirmar el correo (`/auth/plugin?…`) */
+  volver?: string;
 }

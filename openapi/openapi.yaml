@@ -437,6 +437,9 @@ components:
         email: { type: string, format: email }
         password: { type: string, minLength: 8 }
         locale: { type: string, enum: [en, es] }
+        volver:
+          type: string
+          description: Ruta interna a la que volver tras confirmar el correo (`/auth/plugin?…`)
 
     Credenciales:
       type: object
