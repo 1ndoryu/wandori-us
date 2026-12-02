@@ -23,7 +23,7 @@ use uuid::Uuid;
 const CODIGO_SEGUNDOS: i64 = 120;
 const TRIAL_DIAS: i64 = 14;
 
-/// `GET /.well-known/sorfeld-keys.json` — lo consumen los VST y, luego, KAMPLES.
+/// `GET /.well-known/wandorius-keys.json` — lo consumen los VST y, luego, KAMPLES.
 /// Sin caché larga: una rotación de clave debe verse en minutos, no en horas.
 pub async fn claves(State(e): State<Estado>) -> Response {
     let cuerpo = json!({
@@ -257,7 +257,7 @@ async fn emitir(
     let hasta = licencia.hasta.unwrap_or(ahora);
     let lease = Lease {
         kid: e.cfg.kid.clone(),
-        iss: "sorfeld".into(),
+        iss: "wandorius".into(),
         sub: usuario.to_string(),
         email,
         machine_hash: machine.to_string(),

@@ -8,7 +8,7 @@ import { defineConfig } from 'orval';
 // entero pasa de 500 líneas efectivas y el gate lo rechaza (`limite-lineas`),
 // además de obligar a cada página a importar el catálogo completo.
 export default defineConfig({
-  sorfeld: {
+  wandorius: {
     input: '../openapi/openapi.yaml',
     output: {
       target: './src/api/generated/index.ts',

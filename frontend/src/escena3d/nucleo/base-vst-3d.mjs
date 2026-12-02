@@ -1,5 +1,5 @@
 /**
- * Punto de entrada unificado de primitivas 3D para los VST de Sorfeld.
+ * Punto de entrada unificado de primitivas 3D para los VST de Wandorius.
  */
 
 export * from './materiales-3d.mjs';

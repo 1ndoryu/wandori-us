@@ -44,7 +44,7 @@ async fn flujo_completo_registro_verificacion_login_reset(bd: sqlx::PgPool) {
     assert_eq!(r.estado, StatusCode::OK);
     let set_cookie = r.cabeceras.get("set-cookie").and_then(|v| v.to_str().ok()).unwrap_or("");
     assert!(set_cookie.contains("HttpOnly"), "la sesión debe ser HttpOnly: {set_cookie}");
-    assert!(set_cookie.contains("sorfeld_sesion="));
+    assert!(set_cookie.contains("wandorius_sesion="));
     let cookie = r.cookie();
 
     // 6. /api/me con la cookie devuelve la cuenta y el cupo del plan.

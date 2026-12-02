@@ -1,7 +1,7 @@
 /** Idioma de la interfaz. Se guarda en el navegador y arranca en el del sistema. */
 export type Idioma = 'en' | 'es';
 
-const CLAVE = 'sorfeld-idioma';
+const CLAVE = 'wandorius-idioma';
 
 // `localStorage` lanza en modo privado de algunos navegadores: sin almacén, el idioma dura la sesión.
 function almacen(): Storage | null {

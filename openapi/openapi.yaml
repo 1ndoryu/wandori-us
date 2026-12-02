@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: Sorfeld API
+  title: Wandori.US API
   version: 0.1.0
   description: |
-    Contrato del backend de Sorfeld (§3.2 del plan). Esta es la única fuente del
+    Contrato del backend de Wandori.US (§3.2 del plan). Esta es la única fuente del
     cliente TypeScript de `frontend/src/api/`: `npm run codegen` (Orval) lo genera
     y el resultado se versiona.
   # Sin bloque `license`: OpenAPI 3.1 exige `identifier` o `url` y este contrato
@@ -34,7 +34,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Salud' }
 
-  /.well-known/sorfeld-keys.json:
+  /.well-known/wandorius-keys.json:
     get:
       tags: [licencias]
       summary: Claves públicas Ed25519 con las que se firman los leases

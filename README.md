@@ -1,6 +1,6 @@
-# SORFELD
+# Wandori.US
 
-Plataforma web de Sorfeld: registro/licencias de los plugins VST (Replica, Gramo, Pulso y Separador), descargas y suscripción. Backend en Rust (Axum + SQLx/Postgres) sobre el framework `glory-rs` (submódulo) y frontend React + Vite.
+Plataforma web de Wandori.US: registro/licencias de los plugins VST (Replica, Gramo, Pulso y Separador), descargas y suscripción. Backend en Rust (Axum + SQLx/Postgres) sobre el framework `glory-rs` (submódulo) y frontend React + Vite.
 
 ## Estado
 
@@ -29,4 +29,4 @@ Según `AGENTS.md`, compilación, tests y análisis se ejecutan en la VPS 89, nu
 
 ## Contratos
 
-El esquema SQL y los endpoints previstos están especificados en `../Agente/planes/plan-sorfeld-2026-12-01.md` (§3.1 y §3.2).
+El esquema SQL y los endpoints previstos están especificados en `../Agente/planes/plan-wandorius-2026-12-01.md` (§3.1 y §3.2).

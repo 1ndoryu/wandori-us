@@ -1,5 +1,5 @@
 /**
- * Escena unificada de la página de inicio de Sorfeld (`escena-sorfeld-3d.mjs`).
+ * Escena unificada de la página de inicio de Wandorius (`escena-wandorius-3d.mjs`).
  */
 
 import {
@@ -19,7 +19,7 @@ import {
 const TECLAS_BAJA = 'zsxdcvgbhnjm,'.split('');
 const TECLAS_ALTA = 'q2w3er5t6y7ui'.split('');
 
-export function crearEscenaSorfeld(THREE, OrbitControls, opciones) {
+export function crearEscenaWandorius(THREE, OrbitControls, opciones) {
   const { canvas, catalogo, bancoAudio, apariencia = {}, alCambiarVst } = opciones;
 
   const ap = { ...APARIENCIA_DEFECTO, ...apariencia };

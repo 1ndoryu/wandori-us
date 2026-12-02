@@ -1,5 +1,5 @@
 /**
- * Materiales compartidos y entorno de estudio procedural para los VST 3D de Sorfeld.
+ * Materiales compartidos y entorno de estudio procedural para los VST 3D de Wandorius.
  */
 
 export const ESCALA_UI = 1 / 140;

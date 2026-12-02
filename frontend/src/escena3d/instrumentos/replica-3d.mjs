@@ -55,7 +55,7 @@ export function crearReplica3D(THREE, opciones = {}) {
     grosor: opciones.grosor,
     escala,
     nombre: 'Replica',
-    serie: 'SORFELD // REPLICA // 02',
+    serie: 'REPLICA // WANDORI.US // 02',
     subtituloTrasero: 'ADDITIVE HARMONIC SYNTHESIZER · 48 BANDS',
     lienzoFrontal,
   });

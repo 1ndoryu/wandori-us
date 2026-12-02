@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 type HmacSha256 = Hmac<Sha256>;
 
-pub const NOMBRE: &str = "sorfeld_sesion";
+pub const NOMBRE: &str = "wandorius_sesion";
 /// 30 días: el usuario no debe volver a entrar cada vez que abre /account.
 const DIAS: i64 = 30;
 

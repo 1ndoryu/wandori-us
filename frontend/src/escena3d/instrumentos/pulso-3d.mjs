@@ -72,7 +72,7 @@ export function crearPulso3D(THREE, opciones = {}) {
     grosor: opciones.grosor,
     escala,
     nombre: 'Pulso',
-    serie: 'SORFELD // PULSO // 03',
+    serie: 'PULSO // WANDORI.US // 03',
     subtituloTrasero: 'RHYTHMIC PULSE & GROOVE ENGINE · 10 CHANNELS',
     lienzoFrontal,
   });

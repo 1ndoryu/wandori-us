@@ -24,24 +24,24 @@ import { Precio } from './paginas/Precio';
 // Título de la pestaña por ruta: en una SPA que comparte `index.html`, si no se fija aquí todas las
 // páginas interiores lucen «Account» en el historial y en las pestañas.
 const TITULOS: Record<string, Record<Idioma, string>> = {
-  '/': { en: 'SORFELD — Audio Instruments', es: 'SORFELD — Instrumentos de audio' },
-  '/price': { en: 'SORFELD // Price', es: 'SORFELD // Precio' },
-  '/downloads': { en: 'SORFELD // Downloads', es: 'SORFELD // Descargas' },
-  '/account': { en: 'SORFELD // Account', es: 'SORFELD // Cuenta' },
-  '/changelog': { en: 'SORFELD // Changelog', es: 'SORFELD // Cambios' },
-  '/login': { en: 'SORFELD // Sign in', es: 'SORFELD // Entrar' },
-  '/register': { en: 'SORFELD // Create account', es: 'SORFELD // Crear cuenta' },
-  '/verify': { en: 'SORFELD // Confirm email', es: 'SORFELD // Confirmar correo' },
-  '/auth/verify': { en: 'SORFELD // Confirm email', es: 'SORFELD // Confirmar correo' },
-  '/forgot': { en: 'SORFELD // Reset password', es: 'SORFELD // Restablecer contraseña' },
-  '/reset': { en: 'SORFELD // Reset password', es: 'SORFELD // Restablecer contraseña' },
-  '/auth/reset': { en: 'SORFELD // Reset password', es: 'SORFELD // Restablecer contraseña' },
-  '/reset-password': { en: 'SORFELD // Reset password', es: 'SORFELD // Restablecer contraseña' },
-  '/auth/plugin': { en: 'SORFELD // Activate device', es: 'SORFELD // Activar equipo' },
-  '/legal/terms': { en: 'SORFELD // Terms', es: 'SORFELD // Términos' },
-  '/legal/eula': { en: 'SORFELD // Terms', es: 'SORFELD // Términos' },
-  '/legal/privacy': { en: 'SORFELD // Privacy', es: 'SORFELD // Privacidad' },
-  '/legal/refunds': { en: 'SORFELD // Refunds', es: 'SORFELD // Reembolsos' },
+  '/': { en: 'WANDORI.US — Audio Instruments', es: 'WANDORI.US — Instrumentos de audio' },
+  '/price': { en: 'WANDORI.US // Price', es: 'WANDORI.US // Precio' },
+  '/downloads': { en: 'WANDORI.US // Downloads', es: 'WANDORI.US // Descargas' },
+  '/account': { en: 'WANDORI.US // Account', es: 'WANDORI.US // Cuenta' },
+  '/changelog': { en: 'WANDORI.US // Changelog', es: 'WANDORI.US // Cambios' },
+  '/login': { en: 'WANDORI.US // Sign in', es: 'WANDORI.US // Entrar' },
+  '/register': { en: 'WANDORI.US // Create account', es: 'WANDORI.US // Crear cuenta' },
+  '/verify': { en: 'WANDORI.US // Confirm email', es: 'WANDORI.US // Confirmar correo' },
+  '/auth/verify': { en: 'WANDORI.US // Confirm email', es: 'WANDORI.US // Confirmar correo' },
+  '/forgot': { en: 'WANDORI.US // Reset password', es: 'WANDORI.US // Restablecer contraseña' },
+  '/reset': { en: 'WANDORI.US // Reset password', es: 'WANDORI.US // Restablecer contraseña' },
+  '/auth/reset': { en: 'WANDORI.US // Reset password', es: 'WANDORI.US // Restablecer contraseña' },
+  '/reset-password': { en: 'WANDORI.US // Reset password', es: 'WANDORI.US // Restablecer contraseña' },
+  '/auth/plugin': { en: 'WANDORI.US // Activate device', es: 'WANDORI.US // Activar equipo' },
+  '/legal/terms': { en: 'WANDORI.US // Terms', es: 'WANDORI.US // Términos' },
+  '/legal/eula': { en: 'WANDORI.US // Terms', es: 'WANDORI.US // Términos' },
+  '/legal/privacy': { en: 'WANDORI.US // Privacy', es: 'WANDORI.US // Privacidad' },
+  '/legal/refunds': { en: 'WANDORI.US // Refunds', es: 'WANDORI.US // Reembolsos' },
 };
 
 export function App() {
@@ -52,7 +52,7 @@ export function App() {
   useEffect(() => {
     // El título de la pestaña sigue al idioma: en una SPA que comparte `index.html`, si no se fija aquí todas
     // las páginas interiores lucen lo mismo en el historial, y al conmutar se quedaría en el idioma anterior.
-    fijarTitulo(TITULOS[ruta.camino]?.[idioma] ?? `SORFELD // ${t.noEncontrada}`);
+    fijarTitulo(TITULOS[ruta.camino]?.[idioma] ?? `WANDORI.US // ${t.noEncontrada}`);
     alPrincipio();
   }, [ruta.camino, idioma, t.noEncontrada]);
 

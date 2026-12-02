@@ -32,7 +32,7 @@ export function MarcoPagina({ titulo, usuario, ancho = 'normal', children }: Mar
         <div className="nav__izq">
           <a className="logo" href="/" aria-label={t.volverAlInicio}>
             <span className="logo__marca" aria-hidden="true" />
-            <span>SORFELD</span>
+            <span>WANDORI.US</span>
           </a>
           <a className="nav__link" href="/price">
             {t.precio}
@@ -81,7 +81,7 @@ export function MarcoPagina({ titulo, usuario, ancho = 'normal', children }: Mar
       </main>
 
       <footer className="pagina__pie">
-        <span>SORFELD</span>
+        <span>WANDORI.US</span>
         <span className="pagina__pie-links">
           <a href="/downloads">{t.descargas}</a>
           <a href="/changelog">{t.cambios}</a>

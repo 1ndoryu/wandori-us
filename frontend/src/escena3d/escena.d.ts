@@ -13,7 +13,7 @@ export interface BancoAudio {
   isSilenciado: () => boolean;
 }
 
-export interface EscenaSorfeld {
+export interface EscenaWandorius {
   siguiente: () => void;
   anterior: () => void;
   irA: (indice: number) => void;

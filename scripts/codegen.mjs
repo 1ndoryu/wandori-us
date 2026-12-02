@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-/* Genera `frontend/src/api/sorfeld.ts` desde `openapi/openapi.yaml` con Orval, y
+/* Genera `frontend/src/api/wandorius.ts` desde `openapi/openapi.yaml` con Orval, y
  * refresca `frontend/package-lock.json` cuando cambian las dependencias.
  *
  * [por que en la VPS] El portátil no instala ni ejecuta node_modules pesados

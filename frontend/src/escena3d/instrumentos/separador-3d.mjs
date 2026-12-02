@@ -54,7 +54,7 @@ export function crearSeparador3D(THREE, opciones = {}) {
     grosor: opciones.grosor,
     escala,
     nombre: 'Separador',
-    serie: 'SORFELD // SEPARADOR // 04',
+    serie: 'SEPARADOR // WANDORI.US // 04',
     subtituloTrasero: 'STEM SEPARATION · 6 TRACKS',
     lienzoFrontal,
   });

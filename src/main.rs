@@ -1,9 +1,9 @@
-// SORFELD — backend de licencias, descargas y suscripción de los plugins VST.
+// WANDORIUS — backend de licencias, descargas y suscripción de los plugins VST.
 // El orden de arranque es: configuración (falla en claro si falta un secreto),
 // pool perezoso de Postgres (el servicio abre puerto aunque la BD tarde) y rutas.
 
 use std::net::SocketAddr;
-use sorfeld::{rutas, Config, Estado};
+use wandorius::{rutas, Config, Estado};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -26,7 +26,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = rutas::router(estado);
 
     let addr: SocketAddr = format!("{}:{}", cfg.host, cfg.port).parse()?;
-    tracing::info!("SORFELD escuchando en {addr}");
+    tracing::info!("WANDORIUS escuchando en {addr}");
     let listener = tokio::net::TcpListener::bind(addr).await?;
     axum::serve(listener, app)
         .with_graceful_shutdown(async {

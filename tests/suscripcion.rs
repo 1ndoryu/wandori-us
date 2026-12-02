@@ -177,7 +177,7 @@ async fn checkout_sin_stripe_configurado_falla_en_claro(bd: sqlx::PgPool) {
 #[sqlx::test(migrations = "./migrations")]
 async fn en_modo_mock_las_sesiones_reales_no_se_intentan(bd: sqlx::PgPool) {
     // Banco aparte con `mock: true`: los tests no deben llamar a Stripe de verdad.
-    let buzon = sorfeld::correo::Buzon::nuevo();
+    let buzon = wandorius::correo::Buzon::nuevo();
     let mut cfg = comun::config(&buzon);
     cfg.stripe.mock = true;
     let b = Banco::con_config(bd, cfg);

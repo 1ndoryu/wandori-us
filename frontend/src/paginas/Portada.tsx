@@ -1,6 +1,6 @@
 import { ir } from '../adapters/navegacion';
 import { MarcoNav } from '../componentes/MarcoNav';
-import { CATALOGO, useLandingSorfeld } from '../hooks/useLandingSorfeld';
+import { CATALOGO, useLandingWandorius } from '../hooks/useLandingWandorius';
 import { useIdioma, useTextos } from '../hooks/useIdioma';
 import { useSesion } from '../hooks/useSesion';
 
@@ -33,7 +33,7 @@ const PISTAS: Record<string, string> = {
 
 /** Portada: la escena 3D ocupa la pantalla y la navegación lleva a las páginas reales. */
 export function Portada() {
-  const { canvasRef, escenaRef, estado, vstActual, pluginApi } = useLandingSorfeld();
+  const { canvasRef, escenaRef, estado, vstActual, pluginApi } = useLandingWandorius();
   const { usuario } = useSesion();
   const t = useTextos(TEXTOS);
   const idioma = useIdioma();
@@ -42,7 +42,7 @@ export function Portada() {
     <>
       {estado.errorWebGL ? (
         <div className="fallback-3d">
-          <span>SORFELD // {vstActual.nombre}</span>
+          <span>WANDORI.US // {vstActual.nombre}</span>
           <span>{t.sinWebgl}</span>
         </div>
       ) : (

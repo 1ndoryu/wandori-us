@@ -1,4 +1,4 @@
-// SORFELD — backend de licencias, descargas y suscripción de los plugins VST.
+// WANDORIUS — backend de licencias, descargas y suscripción de los plugins VST.
 // Va en `lib` para que los tests puedan montar el router sin abrir un puerto.
 
 pub mod almacen;

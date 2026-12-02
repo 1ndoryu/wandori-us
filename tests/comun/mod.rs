@@ -14,10 +14,10 @@ use axum::Router;
 use base64::Engine;
 use ed25519_dalek::SigningKey;
 use http_body_util::BodyExt;
-use sorfeld::config::{Mail, Storage, Stripe};
-use sorfeld::correo::Buzon;
-use sorfeld::estado::Estado;
-use sorfeld::{rutas, Config};
+use wandorius::config::{Mail, Storage, Stripe};
+use wandorius::correo::Buzon;
+use wandorius::estado::Estado;
+use wandorius::{rutas, Config};
 use sqlx::PgPool;
 use std::sync::Arc;
 use tower::ServiceExt;
@@ -40,7 +40,7 @@ pub fn config(buzon: &Buzon) -> Config {
         host: "127.0.0.1".into(),
         port: 3108,
         public_base_url: "http://127.0.0.1:3108".into(),
-        session_secret: sorfeld::config::SESION_DE_PRUEBAS.into(),
+        session_secret: wandorius::config::SESION_DE_PRUEBAS.into(),
         // Clave fija: la firma se verifica contra esta misma pública.
         firma: SigningKey::from_bytes(&[7u8; 32]),
         kid: "k1".into(),
@@ -49,7 +49,7 @@ pub fn config(buzon: &Buzon) -> Config {
         // Un directorio por banco: `#[sqlx::test]` corre en paralelo y dos pruebas
         // que suben `Replica-1.0.0-Setup.exe` se pisarían el archivo.
         storage: Storage::Local {
-            dir: std::env::temp_dir().join(format!("sorfeld-pruebas-{}", Uuid::new_v4())).to_string_lossy().into_owned(),
+            dir: std::env::temp_dir().join(format!("wandorius-pruebas-{}", Uuid::new_v4())).to_string_lossy().into_owned(),
         },
         stripe: Stripe {
             // Sin clave real: `checkout` responde STRIPE_NO_CONFIGURADO en claro.
@@ -80,7 +80,7 @@ impl Banco {
         let estado = Estado {
             cfg: Arc::new(cfg),
             bd: pool,
-            limite: Arc::new(sorfeld::limite::Limite::nuevo()),
+            limite: Arc::new(wandorius::limite::Limite::nuevo()),
             http: reqwest::Client::new(),
         };
         let app = rutas::router(estado.clone());
@@ -154,7 +154,7 @@ impl Respuesta {
 /// Cookie firmada a mano. Sirve para los casos que el login no deja alcanzar
 /// (cuenta sin verificar, equipo revocado).
 pub fn cookie_de(usuario: Uuid) -> String {
-    format!("sorfeld_sesion={}", sorfeld::sesion::valor(sorfeld::config::SESION_DE_PRUEBAS, usuario))
+    format!("wandorius_sesion={}", wandorius::sesion::valor(wandorius::config::SESION_DE_PRUEBAS, usuario))
 }
 
 pub fn base64(datos: &[u8]) -> String {
@@ -175,8 +175,8 @@ pub async fn activar(
     cookie: &str,
     maquina: &str,
 ) -> Result<serde_json::Value, (StatusCode, String)> {
-    let verificador = sorfeld::rutas::token_aleatorio();
-    let desafio = sorfeld::rutas::base64url_sha256(verificador.as_bytes());
+    let verificador = wandorius::rutas::token_aleatorio();
+    let desafio = wandorius::rutas::base64url_sha256(verificador.as_bytes());
     let r = banco
         .post(
             "/api/auth/plugin/authorize",
@@ -214,7 +214,7 @@ pub async fn activar(
 /// `token=`. Es lo que haría el usuario abriendo su correo.
 pub fn enlace_y_token(banco: &Banco, para: &str, ruta: &str) -> String {
     let cuerpo = banco.buzon.ultimo_para(para).unwrap_or_else(|| panic!("sin correo para {para}"));
-    let enlace = sorfeld::correo::enlace_de(&cuerpo).expect("el aviso no lleva enlace");
+    let enlace = wandorius::correo::enlace_de(&cuerpo).expect("el aviso no lleva enlace");
     assert!(enlace.contains(ruta), "el enlace {enlace} no apunta a {ruta}");
     enlace.split("token=").nth(1).expect("el enlace no lleva token").to_string()
 }

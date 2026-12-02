@@ -1,17 +1,17 @@
 [package]
-name = "sorfeld"
+name = "wandorius"
 version = "0.1.0"
 edition = "2021"
-description = "SORFELD backend — licencias y descargas de los plugins VST"
+description = "Wandori.US backend — licencias y descargas de los plugins VST"
 license = "MIT"
 
 # El binario arranca el servidor; la lib expone el router para los tests.
 [lib]
-name = "sorfeld"
+name = "wandorius"
 path = "src/lib.rs"
 
 [[bin]]
-name = "sorfeld"
+name = "wandorius"
 path = "src/main.rs"
 
 [dependencies]

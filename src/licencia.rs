@@ -32,7 +32,7 @@ impl Lease {
     }
 }
 
-/// Clave pública en el formato que publica `/.well-known/sorfeld-keys.json`.
+/// Clave pública en el formato que publica `/.well-known/wandorius-keys.json`.
 pub fn publica_b64url(firma: &ed25519_dalek::SigningKey) -> String {
     URL_SAFE_NO_PAD.encode(firma.verifying_key().to_bytes())
 }
@@ -113,7 +113,7 @@ mod tests {
         let firma = ed25519_dalek::SigningKey::from_bytes(&[7u8; 32]);
         let lease = Lease {
             kid: "k1".into(),
-            iss: "sorfeld".into(),
+            iss: "wandorius".into(),
             sub: "u".into(),
             email: "a@b.c".into(),
             machine_hash: "m".into(),

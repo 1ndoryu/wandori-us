@@ -1,5 +1,5 @@
 /**
- * Banco ligero de audio precargado por tecla (C2–C6) para los VST 3D de Sorfeld.
+ * Banco ligero de audio precargado por tecla (C2–C6) para los VST 3D de Wandorius.
  *
  * [por que] No replica el motor DSP completo en JS: precarga en memoria un buffer compacto
  * (o una muestra .ogg/.mp3 real si se pasa `urlMuestra`) por cada VST y lo transpone por
@@ -116,7 +116,7 @@ function sintetizarBufferReplica(ctx) {
 }
 
 /**
- * Crea el reproductor precargado de Sorfeld.
+ * Crea el reproductor precargado de Wandorius.
  * Soporta muestras externas opcionales vía `cargarMuestra(slug, url)` o usa las precargadas.
  */
 export function crearBancoAudio() {

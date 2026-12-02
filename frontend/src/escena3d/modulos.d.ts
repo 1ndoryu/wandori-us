@@ -23,12 +23,12 @@ declare module '*/audio-preview.mjs' {
   export function crearBancoAudio(): BancoAudio;
 }
 
-declare module '*/escena-sorfeld-3d.mjs' {
+declare module '*/escena-wandorius-3d.mjs' {
   import type * as THREE from 'three';
   import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-  import type { BancoAudio, EscenaSorfeld, ItemCatalogoVst } from './escena';
+  import type { BancoAudio, EscenaWandorius, ItemCatalogoVst } from './escena';
 
-  export function crearEscenaSorfeld(
+  export function crearEscenaWandorius(
     three: typeof THREE,
     orbitControls: typeof OrbitControls,
     opciones: {
@@ -38,5 +38,5 @@ declare module '*/escena-sorfeld-3d.mjs' {
       apariencia?: Record<string, unknown>;
       alCambiarVst?: (meta: ItemCatalogoVst, indice: number, total: number) => void;
     },
-  ): EscenaSorfeld;
+  ): EscenaWandorius;
 }

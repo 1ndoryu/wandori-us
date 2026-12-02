@@ -3,7 +3,7 @@ import type { Idioma } from './adapters/idioma';
 
 /**
  * Traduce los códigos del contrato a frases para la usuaria. El `detalle` del backend está en español y a veces
- * es demasiado técnico; solo se usa como último recurso. Los códigos son los de `SORFELD/src/error.rs`.
+ * es demasiado técnico; solo se usa como último recurso. Los códigos son los de `WANDORIUS/src/error.rs`.
  */
 const MENSAJES: Record<Idioma, Record<string, string>> = {
   en: {

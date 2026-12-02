@@ -1,5 +1,5 @@
 /**
- * Teclado físico 3D de piano (C2 a C6) de perfil delgado para los VST de Sorfeld.
+ * Teclado físico 3D de piano (C2 a C6) de perfil delgado para los VST de Wandorius.
  */
 
 import { ESCALA_UI, obtenerMateriales } from './materiales-3d.mjs';

@@ -1,5 +1,5 @@
 /**
- * Adapter de navegador/DOM para SORFELD.
+ * Adapter de navegador/DOM para WANDORIUS.
  * [por que] Sentinel exige centralizar el acceso directo a `window` y `document` en un boundary
  * de plataforma (`adapters/dom.*`), manteniendo los componentes y hooks puros.
  */

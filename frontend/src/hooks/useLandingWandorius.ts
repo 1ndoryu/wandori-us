@@ -5,8 +5,8 @@ import { escucharVentana, esperarFuentes } from '../adapters/dom';
 import { getApiPlugins } from '../api/generated/catalogo/catalogo';
 import type { Plugin } from '../api/generated/model';
 import { crearBancoAudio } from '../escena3d/audio-preview.mjs';
-import type { EscenaSorfeld, ItemCatalogoVst } from '../escena3d/escena';
-import { crearEscenaSorfeld } from '../escena3d/escena-sorfeld-3d.mjs';
+import type { EscenaWandorius, ItemCatalogoVst } from '../escena3d/escena';
+import { crearEscenaWandorius } from '../escena3d/escena-wandorius-3d.mjs';
 import { crearGramo3D } from '../escena3d/instrumentos/gramo-3d.mjs';
 import { crearPulso3D } from '../escena3d/instrumentos/pulso-3d.mjs';
 import { crearReplica3D } from '../escena3d/instrumentos/replica-3d.mjs';
@@ -51,9 +51,9 @@ const ESTADO_INICIAL: EstadoLanding = { indice: 0, errorWebGL: false, plugins: [
  * Estado de la portada: qué instrumento se está viendo y si la escena 3D arrancó. La sesión y las acciones de
  * cuenta viven en las páginas (`/login`, `/account`…): la portada ya no abre modales.
  */
-export function useLandingSorfeld() {
+export function useLandingWandorius() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const escenaRef = useRef<EscenaSorfeld | null>(null);
+  const escenaRef = useRef<EscenaWandorius | null>(null);
 
   const [estado, actualizar] = useReducer(
     (prev: EstadoLanding, parche: Partial<EstadoLanding>) => ({ ...prev, ...parche }),
@@ -74,7 +74,7 @@ export function useLandingSorfeld() {
       .then(() => {
         if (cancelado || !canvasRef.current) return;
         try {
-          escenaRef.current = crearEscenaSorfeld(THREE, OrbitControls, {
+          escenaRef.current = crearEscenaWandorius(THREE, OrbitControls, {
             canvas: canvasRef.current,
             catalogo: CATALOGO,
             bancoAudio,

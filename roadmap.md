@@ -1,6 +1,6 @@
-# Roadmap — SORFELD
+# Roadmap — Wandori.US
 
-**Contexto.** Plataforma web de Sorfeld (backend Axum/SQLx sobre `glory-rs` y frontend React) para licencias, descargas y suscripción de los plugins VST. Corre en staging en la VPS 89 (puerto 3108) y se publica en la VPS 66; el portátil solo edita y versiona. Meta abierta: MVP promocionable de Fase 1 del plan maestro.
+**Contexto.** Plataforma web de Wandori.US (backend Axum/SQLx sobre `glory-rs` y frontend React) para licencias, descargas y suscripción de los plugins VST. Corre en staging en la VPS 89 (puerto 3108) y se publica en la VPS 66; el portátil solo edita y versiona. Meta abierta: MVP promocionable de Fase 1 del plan maestro.
 
 ## Siguiente bloque
 
@@ -9,8 +9,8 @@
 ## Bloqueos
 
 - `SF-142` (credenciales de lanzamiento), `SF-143` (tag `v1.0.0`) y `SF-144` (deploy a producción) son de la usuaria por §3 de `AGENTS.md`: dominio, Stripe live, R2, SMTP y par Ed25519 definitivo.
-- El túnel público `sorfeld-dev.wandori.us` no está configurado: publicar es de la usuaria. Mientras tanto el staging responde en `127.0.0.1:3108` por el túnel SSH del taller.
+- El túnel público `wandorius-dev.wandori.us` no está configurado: publicar es de la usuaria. Mientras tanto el staging responde en `127.0.0.1:3108` por el túnel SSH del taller.
 
 ## Planes activos
 
-- `Agente/planes/plan-sorfeld-2026-12-01.md` — plan maestro de Sorfeld, Fase 1 (bloques 1.1 a 1.4). Bloques 1.1 y 1.2 cerrados (evidencia en `Agente/completados/tareas-2026-12-01.md` y en los `Agente/completados/` de cada proyecto de plugin); bloques 1.3 y 1.4 (salvo lo reservado a la usuaria) cerrados; queda `SF-135`.
+- `Agente/planes/plan-wandori-us-2026-12-01.md` — plan maestro de Wandori.US, Fase 1 (bloques 1.1 a 1.4). Bloques 1.1 y 1.2 cerrados (evidencia en `Agente/completados/tareas-2026-12-01.md` y en los `Agente/completados/` de cada proyecto de plugin); bloques 1.3 y 1.4 (salvo lo reservado a la usuaria) cerrados; queda `SF-135`.

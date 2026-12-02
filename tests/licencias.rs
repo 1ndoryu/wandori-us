@@ -138,13 +138,13 @@ async fn no_se_revoca_un_equipo_de_otra_cuenta(bd: sqlx::PgPool) {
 async fn el_pkce_se_comprueba_y_un_codigo_no_se_canjea_dos_veces(bd: sqlx::PgPool) {
     let b = Banco::nuevo(bd);
     let cookie = cuenta_verificada(&b, "pkce@example.com").await;
-    let verificador = sorfeld::rutas::token_aleatorio();
+    let verificador = wandorius::rutas::token_aleatorio();
     let m = maquina("equipo-pkce");
     let r = b.post("/api/auth/plugin/authorize", Some(&cookie), serde_json::json!({
         "machine_hash": m,
         "device_name": "Estudio",
         "os_info": "Windows 11",
-        "code_challenge": sorfeld::rutas::base64url_sha256(verificador.as_bytes()),
+        "code_challenge": wandorius::rutas::base64url_sha256(verificador.as_bytes()),
     })).await;
     let codigo = r.json()["code"].as_str().unwrap().to_string();
 
@@ -169,7 +169,7 @@ async fn el_pkce_se_comprueba_y_un_codigo_no_se_canjea_dos_veces(bd: sqlx::PgPoo
         "machine_hash": m,
         "device_name": "Estudio",
         "os_info": "Windows 11",
-        "code_challenge": sorfeld::rutas::base64url_sha256(verificador.as_bytes()),
+        "code_challenge": wandorius::rutas::base64url_sha256(verificador.as_bytes()),
     })).await;
     let codigo = r.json()["code"].as_str().unwrap().to_string();
     let canje = serde_json::json!({ "code": codigo, "code_verifier": verificador, "machine_hash": m });
@@ -181,12 +181,12 @@ async fn el_pkce_se_comprueba_y_un_codigo_no_se_canjea_dos_veces(bd: sqlx::PgPoo
 async fn una_maquina_distinta_no_puede_usar_el_codigo_ajeno(bd: sqlx::PgPool) {
     let b = Banco::nuevo(bd);
     let cookie = cuenta_verificada(&b, "ajeno@example.com").await;
-    let verificador = sorfeld::rutas::token_aleatorio();
+    let verificador = wandorius::rutas::token_aleatorio();
     let r = b.post("/api/auth/plugin/authorize", Some(&cookie), serde_json::json!({
         "machine_hash": maquina("maquina-1"),
         "device_name": "Estudio",
         "os_info": "Windows 11",
-        "code_challenge": sorfeld::rutas::base64url_sha256(verificador.as_bytes()),
+        "code_challenge": wandorius::rutas::base64url_sha256(verificador.as_bytes()),
     })).await;
     let codigo = r.json()["code"].as_str().unwrap().to_string();
 
@@ -201,7 +201,7 @@ async fn una_maquina_distinta_no_puede_usar_el_codigo_ajeno(bd: sqlx::PgPool) {
 #[sqlx::test(migrations = "./migrations")]
 async fn las_claves_publicas_se_publican(bd: sqlx::PgPool) {
     let b = Banco::nuevo(bd);
-    let r = b.get("/.well-known/sorfeld-keys.json", None).await;
+    let r = b.get("/.well-known/wandorius-keys.json", None).await;
     assert_eq!(r.estado, StatusCode::OK);
     let k = r.json();
     assert_eq!(k["keys"][0]["alg"], "EdDSA");

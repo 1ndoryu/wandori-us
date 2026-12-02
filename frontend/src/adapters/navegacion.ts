@@ -1,5 +1,5 @@
 /**
- * Adapter de navegación para SORFELD.
+ * Adapter de navegación para WANDORIUS.
  * [por que] Sentinel centraliza aquí el acceso a `window.history`/`window.location`: las páginas y los
  * componentes piden `ir` o leen `rutaActual`, nunca tocan el historial por su cuenta.
  */

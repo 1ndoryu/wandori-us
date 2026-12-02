@@ -40,7 +40,7 @@ pub fn router(estado: Estado) -> Router {
 
     Router::new()
         .route("/api/health", get(salud))
-        .route("/.well-known/sorfeld-keys.json", get(plugin::claves))
+        .route("/.well-known/wandorius-keys.json", get(plugin::claves))
         // Cuentas
         .route("/api/auth/register", post(auth::registro))
         .route("/api/auth/verify-email", post(auth::verificar_correo))
