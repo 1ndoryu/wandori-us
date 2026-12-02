@@ -1,5 +1,7 @@
 # Roadmap — Wandori.US
 
+**Renombrado 2026-12-02:** este proyecto (antes «Sorfeld», carpeta `SORFELD`) pasa a **Wandori.US**; el proyecto de escritorio que ocupaba ese nombre es ahora **Wandori.OS**. Crate, binario, base de datos y migraciones usan `wandorius`. Los `VST3_CLASS_ID` de los cuatro plugins conservan el prefijo `Sorfeld`: son identificadores que las DAW ya tienen guardados y cambiarlos rompería sus proyectos.
+
 **Contexto.** Plataforma web de Wandori.US (backend Axum/SQLx sobre `glory-rs` y frontend React) para licencias, descargas y suscripción de los plugins VST. Corre en staging en la VPS 89 (puerto 3108) y se publica en la VPS 66; el portátil solo edita y versiona. Meta abierta: MVP promocionable de Fase 1 del plan maestro.
 
 ## Siguiente bloque
