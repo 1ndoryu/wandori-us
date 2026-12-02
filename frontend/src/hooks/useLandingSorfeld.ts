@@ -8,7 +8,9 @@ import { crearBancoAudio } from '../escena3d/audio-preview.mjs';
 import type { EscenaSorfeld, ItemCatalogoVst } from '../escena3d/escena';
 import { crearEscenaSorfeld } from '../escena3d/escena-sorfeld-3d.mjs';
 import { crearGramo3D } from '../escena3d/instrumentos/gramo-3d.mjs';
+import { crearPulso3D } from '../escena3d/instrumentos/pulso-3d.mjs';
 import { crearReplica3D } from '../escena3d/instrumentos/replica-3d.mjs';
+import { crearSeparador3D } from '../escena3d/instrumentos/separador-3d.mjs';
 
 export const CATALOGO: ItemCatalogoVst[] = [
   {
@@ -22,6 +24,18 @@ export const CATALOGO: ItemCatalogoVst[] = [
     nombre: 'REPLICA',
     subtitulo: 'ADDITIVE SYNTHESIZER · CLICK KEYS TO PLAY',
     crearVst: crearReplica3D,
+  },
+  {
+    slug: 'pulso',
+    nombre: 'PULSO',
+    subtitulo: 'RHYTHMIC GROOVE ENGINE · PRESS PLAY',
+    crearVst: crearPulso3D,
+  },
+  {
+    slug: 'separador',
+    nombre: 'SEPARADOR',
+    subtitulo: 'STEM SEPARATION · PRESS PLAY',
+    crearVst: crearSeparador3D,
   },
 ];
 

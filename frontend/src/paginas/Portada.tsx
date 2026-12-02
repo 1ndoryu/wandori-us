@@ -27,6 +27,8 @@ const TEXTOS = {
 const PISTAS: Record<string, string> = {
   gramo: 'INSTRUMENTO GRANULAR · PULSA LAS TECLAS PARA SONAR',
   replica: 'SINTETIZADOR ADITIVO · PULSA LAS TECLAS PARA SONAR',
+  pulso: 'MOTOR DE GROOVE RÍTMICO · PULSA PLAY',
+  separador: 'SEPARACIÓN DE STEMS · PULSA PLAY',
 };
 
 /** Portada: la escena 3D ocupa la pantalla y la navegación lleva a las páginas reales. */
