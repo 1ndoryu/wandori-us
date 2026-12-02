@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ir } from './adapters/navegacion';
+import { alPrincipio, fijarTitulo, interceptarEnlaces } from './adapters/navegacion';
 import { MarcoPagina } from './componentes/MarcoPagina';
 import { useRuta } from './hooks/useRuta';
 import { Cuenta } from './paginas/Cuenta';
@@ -10,6 +10,8 @@ import { Recuperar } from './paginas/Recuperar';
 import { Registrar } from './paginas/Registrar';
 import { Verificar } from './paginas/Verificar';
 import { AutorizarPlugin } from './paginas/AutorizarPlugin';
+import { Cambios } from './paginas/Cambios';
+import { Legal } from './paginas/Legal';
 
 /**
  * Router mínimo sobre History API. Sin dependencias: son siete rutas y el backend ya sirve `index.html` para
@@ -20,12 +22,8 @@ export function App() {
   const ruta = useRuta();
 
   useEffect(() => {
-    if (ruta.camino === '/') {
-      document.title = 'SORFELD';
-    } else {
-      document.title = 'SORFELD // Account';
-    }
-    window.scrollTo(0, 0);
+    fijarTitulo(ruta.camino === '/' ? 'SORFELD' : 'SORFELD // Account');
+    alPrincipio();
   }, [ruta.camino]);
 
   return (
@@ -54,6 +52,12 @@ function contenido(ruta: ReturnType<typeof useRuta>) {
       return <Descargas />;
     case '/auth/plugin':
       return <AutorizarPlugin ruta={ruta} />;
+    case '/changelog':
+      return <Cambios ruta={ruta} />;
+    case '/legal/terms':
+    case '/legal/privacy':
+    case '/legal/refunds':
+      return <Legal ruta={ruta} />;
     default:
       return (
         <MarcoPagina titulo="Page not found">
@@ -68,21 +72,7 @@ function contenido(ruta: ReturnType<typeof useRuta>) {
   }
 }
 
-/** Un clic en un enlace interno con modificadores (nueva pestaña, descarga) se deja al navegador. */
 function InterceptarEnlaces({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    const alClic = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as HTMLElement | null)?.closest('a');
-      if (!a || a.target || a.hasAttribute('download')) return;
-      const href = a.getAttribute('href');
-      if (!href || !href.startsWith('/') || href.startsWith('//')) return;
-      e.preventDefault();
-      ir(href);
-    };
-    document.addEventListener('click', alClic);
-    return () => document.removeEventListener('click', alClic);
-  }, []);
-
+  useEffect(() => interceptarEnlaces(), []);
   return <>{children}</>;
 }

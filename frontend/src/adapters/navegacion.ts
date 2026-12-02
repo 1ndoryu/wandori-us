@@ -42,3 +42,33 @@ export function destinoSeguro(parametros: URLSearchParams, porDefecto = '/accoun
   const volver = parametros.get('volver');
   return volver && volver.startsWith('/') && !volver.startsWith('//') ? volver : porDefecto;
 }
+
+/** Título de la pestaña. */
+export function fijarTitulo(titulo: string): void {
+  document.title = titulo;
+}
+
+/** Vuelve arriba al cambiar de página: cada ruta es un documento nuevo para quien la abre. */
+export function alPrincipio(): void {
+  window.scrollTo(0, 0);
+}
+
+/** Intercepta clics en enlaces internos (`<a href="/…">`) para que la SPA no recargue. */
+export function interceptarEnlaces(): () => void {
+  const alClic = (e: MouseEvent) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as HTMLElement | null)?.closest('a');
+    if (!a || a.target || a.hasAttribute('download')) return;
+    const href = a.getAttribute('href');
+    if (!href || !href.startsWith('/') || href.startsWith('//')) return;
+    e.preventDefault();
+    ir(href);
+  };
+  document.addEventListener('click', alClic);
+  return () => document.removeEventListener('click', alClic);
+}
+
+/** Ruta completa con la consulta, para mandarla como `volver`. */
+export function rutaConConsulta(): string {
+  return window.location.pathname + window.location.search;
+}

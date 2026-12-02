@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ir, type Ruta } from '../adapters/navegacion';
+import { ir, rutaConConsulta, salirA, type Ruta } from '../adapters/navegacion';
 import { postApiAuthPluginAuthorize } from '../api/generated/licencias/licencias';
 import type { Codigo, Usuario } from '../api/generated/model';
 import { Aviso } from '../componentes/Aviso';
@@ -24,7 +24,7 @@ export function AutorizarPlugin({ ruta }: { ruta: Ruta }) {
   return (
     <MarcoPagina titulo="Activate a device" usuario={usuario}>
       {datos ? (
-        <Guarda camino={ruta.camino + window.location.search}>
+        <Guarda camino={rutaConConsulta()}>
           {(u) => <Confirmacion datos={datos} usuario={u} />}
         </Guarda>
       ) : (
@@ -56,7 +56,7 @@ function Confirmacion({ datos, usuario }: { datos: DatosPlugin; usuario: Usuario
   const volverAlPlugin = (codigo: Codigo) => {
     // El callback lo construye esta página, no el backend: el plugin escucha en su propio 127.0.0.1.
     const destino = `http://127.0.0.1:${datos.port}/callback?code=${encodeURIComponent(codigo.code)}&state=${encodeURIComponent(datos.state)}`;
-    window.location.assign(destino);
+    salirA(destino);
   };
 
   const autorizar = async () => {

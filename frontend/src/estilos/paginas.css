@@ -345,3 +345,66 @@ code {
     min-width: 0;
   }
 }
+
+/* Changelog */
+.cambios {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.cambio {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.cambio__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+
+.cambio__version {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+
+.cambio__texto {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.cambio__es summary {
+  margin-top: 8px;
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Legal */
+.legal {
+  max-width: var(--ancho-pagina);
+  font-size: var(--text-sm);
+  line-height: 1.85;
+}
+
+.legal__titulo {
+  margin: 26px 0 6px;
+  font-size: var(--text-md);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.legal ul {
+  margin-bottom: 16px;
+}

@@ -67,7 +67,10 @@ export function MarcoPagina({ titulo, usuario, ancho = 'normal', children }: Mar
         <span>SORFELD</span>
         <span className="pagina__pie-links">
           <a href="/downloads">Downloads</a>
-          <a href="/account">Account</a>
+          <a href="/changelog">Changelog</a>
+          <a href="/legal/terms">Terms</a>
+          <a href="/legal/privacy">Privacy</a>
+          <a href="/legal/refunds">Refunds</a>
         </span>
       </footer>
     </div>
