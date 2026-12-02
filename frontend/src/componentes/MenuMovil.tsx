@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { postApiAuthLogout } from '../api/generated/cuentas/cuentas';
 import type { Usuario } from '../api/generated/model';
+import { escucharVentana } from '../adapters/dom';
 import { ir } from '../adapters/navegacion';
 import { olvidarSesion } from '../hooks/useSesion';
 import { useTextos } from '../hooks/useIdioma';
@@ -28,11 +29,9 @@ export function MenuMovil({ enlaces, usuario }: { enlaces: EnlaceMenu[]; usuario
   // El panel tapa contenido desplazable: con Escape se cierra sin tener que acertar en el botón.
   useEffect(() => {
     if (!abierto) return;
-    const alPulsar = (e: KeyboardEvent) => {
+    return escucharVentana('keydown', (e) => {
       if (e.key === 'Escape') setAbierto(false);
-    };
-    window.addEventListener('keydown', alPulsar);
-    return () => window.removeEventListener('keydown', alPulsar);
+    });
   }, [abierto]);
 
   return (
