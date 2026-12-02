@@ -1,0 +1,89 @@
+[package]
+name = "sorfeld"
+version = "0.1.0"
+edition = "2021"
+description = "SORFELD backend — licencias y descargas de los plugins VST"
+license = "MIT"
+
+# El binario arranca el servidor; la lib expone el router para los tests.
+[lib]
+name = "sorfeld"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sorfeld"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.7", features = ["macros"] }
+# Cookies de sesión (`HttpOnly`, `SameSite=Lax`) y de extracción tipada.
+axum-extra = { version = "0.9", features = ["cookie"] }
+# Mismo `time` que usa axum-extra: la caducidad de la cookie es un `time::Duration`.
+time = "0.3"
+tokio = { version = "1", features = ["full"] }
+# `fs` sirve el front compilado; `trace` deja una línea por petición.
+tower-http = { version = "0.5", features = ["fs", "trace"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Solo Postgres: `default-features = false` evita los drivers MySQL/SQLite
+# que arrastran dependencias con avisos de seguridad.
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio-rustls", "postgres", "macros", "migrate", "uuid", "chrono"] }
+
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dotenvy = "0.15"
+
+# Contraseñas con Argon2id y comparación en tiempo constante.
+argon2 = "0.5"
+password-hash = { version = "0.5", features = ["rand_core"] }
+# Firma de leases: la privada vive solo en el servidor; la pública se publica.
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"
+sha2 = "0.10"
+hmac = "0.12"
+base64 = "0.22"
+hex = "0.4"
+
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+
+# Stripe por HTTP directo: evita arrastrar `async-stripe` (y su árbol de tipos)
+# por tres llamadas y una firma HMAC.
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+# Contador de intentos por IP en memoria; se reinicia si el proceso reinicia.
+dashmap = "6"
+thiserror = "2"
+
+# `MAIL_MODE=smtp`; en staging se usa `log` y no se envía nada.
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls-tls"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+# `oneshot` para hablar con el router sin abrir puerto; `collect` para leer el cuerpo.
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+# Firma de webhooks en las pruebas, igual que la calcula Stripe.
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+
+# Compilación de desarrollo más barata: el código propio sigue en opt-level 0
+# y las dependencias se compilan una vez con optimización (sqlx, tokio, rustls).
+[profile.dev]
+opt-level = 0
+debug = 1
+debug-assertions = true
+overflow-checks = true
+incremental = true
+codegen-units = 256
+split-debuginfo = "unpacked"
+
+[profile.dev.package."*"]
+opt-level = 1
+debug = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
