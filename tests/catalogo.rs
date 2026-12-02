@@ -29,17 +29,23 @@ async fn publicar(b: &Banco, version: &str, contenido: &[u8], token: Option<&str
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn el_catalogo_lista_los_cuatro_plugins_del_seed(bd: sqlx::PgPool) {
+async fn el_catalogo_publico_solo_muestra_los_plugins_activos(bd: sqlx::PgPool) {
+    // Pulso y Separador siguen en el seed con `status = 'hidden'` hasta que estén listos: el
+    // catálogo público no debe listarlos ni servir su historial.
     let b = Banco::nuevo(bd);
     let r = b.get("/api/plugins", None).await;
     assert_eq!(r.estado, StatusCode::OK);
     let lista = r.json();
     let plugins = lista["plugins"].as_array().unwrap();
-    assert_eq!(plugins.len(), 4);
-    let separador = plugins.iter().find(|p| p["slug"] == "separador").unwrap();
-    assert_eq!(separador["status"], "coming_soon");
+    let slugs: Vec<&str> = plugins.iter().map(|p| p["slug"].as_str().unwrap()).collect();
+    assert_eq!(slugs, vec!["replica", "gramo"]);
+
     let replica = plugins.iter().find(|p| p["slug"] == "replica").unwrap();
     assert_eq!(replica["latest_version"], serde_json::Value::Null);
+
+    // Tampoco se puede consultar su historial como si estuviera publicado.
+    assert_eq!(b.get("/api/plugins/pulso/changelog", None).await.estado, StatusCode::NOT_FOUND);
+    assert_eq!(b.get("/api/plugins/separador/changelog", None).await.estado, StatusCode::NOT_FOUND);
 }
 
 #[sqlx::test(migrations = "./migrations")]

@@ -25,6 +25,14 @@ export const CATALOGO: ItemCatalogoVst[] = [
     subtitulo: 'ADDITIVE SYNTHESIZER · CLICK KEYS TO PLAY',
     crearVst: crearReplica3D,
   },
+];
+
+/**
+ * Instrumentos terminados pero aún no publicados (2026-12-02): no se muestran en el catálogo
+ * (ni en la portada ni en descargas) hasta que estén listos. Para publicarlos, mueve su entrada
+ * a `CATALOGO` y pon su `status` en `available` (migración nueva).
+ */
+export const CATALOGO_PENDIENTE: ItemCatalogoVst[] = [
   {
     slug: 'pulso',
     nombre: 'PULSO',
