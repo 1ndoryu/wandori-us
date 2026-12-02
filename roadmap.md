@@ -4,16 +4,13 @@
 
 ## Siguiente bloque
 
-- [ ] `SF-111` — **Migrar `nih-plug` a bindings VST3 MIT + `cargo-deny`.** Bloque 1.1 del plan maestro: `plugin-base/deny.toml` y los 4 `Cargo.lock` sin `vst3-sys` GPLv3.
+- [ ] `SF-131` — **`plugin-base/src/licencia.rs` + overlay React y bypass limpio en los 3 plugins de Fase 1.** Bloque 1.3 del plan maestro; sus dependencias (`SF-111`, `SF-124`) ya están cerradas.
 
 ## Pendientes
 
 - [ ] `SF-112` — **Eliminar ventanas shell en los 4 standalone y en la plantilla.** `windows_subsystem = "windows"` en release y auditoría de `Command::new`.
 - [ ] `SF-113` — **Dejar `Pulso` 100 % local (módulo `ssh` tras feature apagada).**
 - [ ] `SF-114` — **Unificar metadatos Sorfeld, SemVer y `CHANGELOG.md` en los 4 plugins.**
-- [ ] `SF-115` — **`plugin-base/scripts/probar-plugin.mjs` + `pluginval`.**
-- [ ] `SF-131` — **`plugin-base/src/licencia.rs` + overlay React y bypass limpio en los 3 plugins de Fase 1.**
-      · depende-de: SF-111, SF-124
 - [ ] `SF-132` — **Endurecimiento release en `editor.rs` (sin DevTools, `[profile.release]`).**
       · depende-de: SF-131
 - [ ] `SF-133` — **`actualizador.rs` + badge en `BarraVentana`.**
@@ -32,4 +29,4 @@
 
 ## Planes activos
 
-- `Agente/planes/plan-sorfeld-2026-12-01.md` — `SF-121` — plan maestro de Sorfeld, Fase 1 (bloques 1.1 a 1.4).
+- `Agente/planes/plan-sorfeld-2026-12-01.md` — plan maestro de Sorfeld, Fase 1 (bloques 1.1 a 1.4). Bloques 1.1 y 1.2 cerrados (evidencia en `Agente/completados/tareas-2026-12-01.md` y en los `Agente/completados/` de cada proyecto de plugin); sigue el bloque 1.3.
