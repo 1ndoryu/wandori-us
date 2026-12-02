@@ -30,10 +30,16 @@ export interface Respuesta<T> {
 }
 
 export const peticion = async <T>(url: string, opciones: RequestInit = {}): Promise<T> => {
+  // `Headers` compara sin distinguir mayúsculas: así el `Content-Type` que ya pone el cliente generado no
+  // queda duplicado al fusionarlo con el de aquí (un objeto literal los habría mandado como
+  // «application/json, application/json» y el backend respondería 415).
+  const cabeceras = new Headers(opciones.headers);
+  if (!cabeceras.has('content-type')) cabeceras.set('content-type', 'application/json');
+
   const respuesta = await fetch(url, {
     ...opciones,
     credentials: 'include',
-    headers: { 'content-type': 'application/json', ...opciones.headers },
+    headers: cabeceras,
   });
 
   // 204 (logout, revocar equipo) no trae cuerpo: `JSON.parse('')` lanzaría.
