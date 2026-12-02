@@ -1,1 +1,4 @@
-*.sql eol=lf
+# Las migraciones ya aplicadas llevan checksum en _sqlx_migrations: el checkout de Windows no
+# puede reescribirlas con CRLF o sqlx se niega a arrancar ("migration N was previously applied
+# but has been modified"). El histórico de migraciones se queda en LF, siempre.
+migrations/*.sql text eol=lf
