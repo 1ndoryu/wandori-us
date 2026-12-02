@@ -4,6 +4,7 @@ import type { Usuario } from '../api/generated/model';
 import { olvidarSesion } from '../hooks/useSesion';
 import { useTextos } from '../hooks/useIdioma';
 import { ConmutadorIdioma } from './ConmutadorIdioma';
+import { MenuMovil } from './MenuMovil';
 
 /** Barra superior de la portada. En las páginas interiores la pinta `MarcoPagina`. */
 export function MarcoNav({ usuario }: { usuario: Usuario | null }) {
@@ -51,6 +52,14 @@ export function MarcoNav({ usuario }: { usuario: Usuario | null }) {
           </>
         )}
       </div>
+
+      <MenuMovil
+        usuario={usuario}
+        enlaces={[
+          { href: '/price', texto: t.precio },
+          { href: '/downloads', texto: t.descargas },
+        ]}
+      />
     </header>
   );
 }

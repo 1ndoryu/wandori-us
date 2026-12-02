@@ -5,6 +5,7 @@ import type { Usuario } from '../api/generated/model';
 import { olvidarSesion } from '../hooks/useSesion';
 import { useTextos } from '../hooks/useIdioma';
 import { ConmutadorIdioma } from './ConmutadorIdioma';
+import { MenuMovil } from './MenuMovil';
 
 interface MarcoPaginaProps {
   titulo: string;
@@ -63,6 +64,15 @@ export function MarcoPagina({ titulo, usuario, ancho = 'normal', children }: Mar
             </>
           )}
         </div>
+
+        <MenuMovil
+          usuario={usuario ?? null}
+          enlaces={[
+            { href: '/price', texto: t.precio },
+            { href: '/downloads', texto: t.descargas },
+            { href: '/account', texto: t.cuenta },
+          ]}
+        />
       </header>
 
       <main className={`pagina__cuerpo${ancho === 'ancho' ? ' pagina__cuerpo--ancho' : ''}`}>
