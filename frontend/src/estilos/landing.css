@@ -138,10 +138,10 @@ a.nav__login {
   font-size: var(--text-sm);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  /* Departure Mono solo tiene mayúsculas: su tinta ocupa los 8 primeros px de los 11 del em y el
-     resto es hueco bajo la línea base. Con la caja centrada, la letra se ve subida; se compensa
-     bajando 1 px la tinta (8px arriba, 6px abajo) sin cambiar la altura total. */
-  padding: 8px 16px 6px;
+  /* Departure Mono solo tiene mayúsculas: la tinta son los 8 px de arriba del em y debajo queda
+     hueco. Con 8 px arriba y 6 abajo quedaban 12 px de aire encima de la letra y 10 debajo (medido
+     en el navegador); con 7 y 7 la tinta queda en el centro exacto, 11 y 11. La altura no cambia. */
+  padding: 7px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-none);
   background: var(--btn-glass);
