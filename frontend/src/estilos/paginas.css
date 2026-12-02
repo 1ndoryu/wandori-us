@@ -80,6 +80,8 @@
 
 .tarjeta {
   max-width: 420px;
+  /* El cuerpo mide 720 px: sin esto la tarjeta queda pegada al margen izquierdo del bloque. */
+  margin-inline: auto;
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius-none);
