@@ -17,7 +17,7 @@
       · depende-de: SF-127
 - [ ] `SF-134` — **`release-plugin.mjs` + instalador Windows por plugin.**
       · depende-de: SF-115, SF-133
-- [ ] `SF-135` — **Prueba real E2E contra staging (FL Studio + Reaper + `pluginval`).** La prueba automática `#[ignore]` de `plugin-base/src/licencia/e2e.rs` ya compila; falta correrla contra el staging y hacer a mano las dos DAW.
+- [ ] `SF-135` — **Prueba real E2E contra staging (FL Studio + Reaper + `pluginval`).** La prueba automática `#[ignore]` de `plugin-base/src/licencia/e2e.rs` ya pasó contra el staging (2026-12-02); falta el recorrido a mano en las dos DAW y `pluginval`.
       · depende-de: SF-134
 - [ ] `SF-145` — **Conmutador EN/ES en el frontend.** Las páginas van solo en inglés; el correo y el changelog ya traen los dos idiomas. Cerrado `SF-141` (router y páginas reales, ver `Agente/completados/tareas-2026-12-02.md`).
       · depende-de: SF-141
