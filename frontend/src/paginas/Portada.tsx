@@ -21,6 +21,11 @@ export function Portada() {
 
       <MarcoNav usuario={usuario} />
 
+      {/* La ficha de precio va en la portada, no escondida en un modal: el plan la exige visible. */}
+      <a className="portada__precio" href="/price">
+        $10 / mo · 14-day free trial, no card
+      </a>
+
       <div className="dock-wrap">
         <div className="dock" role="region" aria-label="Instrument selector">
           <button

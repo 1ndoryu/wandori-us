@@ -3,13 +3,14 @@ import { MarcoPagina } from '../componentes/MarcoPagina';
 import { useSesion } from '../hooks/useSesion';
 
 /**
- * `/legal/terms`, `/legal/privacy` y `/legal/refunds`. El texto definitivo depende del titular y la jurisdicción
- * (SF-142, de la usuaria): aquí va un resumen honesto de lo que el producto hace hoy, sin prometer nada que el
- * código no cumpla.
+ * `/legal/terms` (y su alias `/legal/eula`), `/legal/privacy` y `/legal/refunds`. El texto definitivo depende del
+ * titular y la jurisdicción (SF-142, de la usuaria): aquí va un resumen honesto de lo que el producto hace hoy,
+ * sin prometer nada que el código no cumpla.
  */
 export function Legal({ ruta }: { ruta: Ruta }) {
   const { usuario } = useSesion();
-  const tema = ruta.camino.split('/')[2] ?? 'terms';
+  // `/legal/eula` y `/legal/terms` son el mismo texto: el plan nombra uno y la portada el otro.
+  const tema = ruta.camino.split('/')[2] === 'eula' ? 'terms' : (ruta.camino.split('/')[2] ?? 'terms');
 
   const textos: Record<string, { titulo: string; cuerpo: React.ReactNode }> = {
     terms: {

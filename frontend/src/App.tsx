@@ -12,6 +12,7 @@ import { Verificar } from './paginas/Verificar';
 import { AutorizarPlugin } from './paginas/AutorizarPlugin';
 import { Cambios } from './paginas/Cambios';
 import { Legal } from './paginas/Legal';
+import { Precio } from './paginas/Precio';
 
 /**
  * Router mínimo sobre History API. Sin dependencias: son siete rutas y el backend ya sirve `index.html` para
@@ -45,9 +46,12 @@ function contenido(ruta: ReturnType<typeof useRuta>) {
       return <Verificar ruta={ruta} />;
     case '/forgot':
     case '/reset':
+    case '/reset-password':
       return <Recuperar ruta={ruta} />;
     case '/account':
       return <Cuenta />;
+    case '/price':
+      return <Precio />;
     case '/downloads':
       return <Descargas />;
     case '/auth/plugin':
@@ -55,6 +59,7 @@ function contenido(ruta: ReturnType<typeof useRuta>) {
     case '/changelog':
       return <Cambios ruta={ruta} />;
     case '/legal/terms':
+    case '/legal/eula':
     case '/legal/privacy':
     case '/legal/refunds':
       return <Legal ruta={ruta} />;

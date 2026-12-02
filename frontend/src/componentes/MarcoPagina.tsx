@@ -30,6 +30,9 @@ export function MarcoPagina({ titulo, usuario, ancho = 'normal', children }: Mar
             <span className="logo__marca" aria-hidden="true" />
             <span>SORFELD</span>
           </a>
+          <a className="nav__link" href="/price">
+            Price
+          </a>
           <a className="nav__link" href="/downloads">
             Downloads
           </a>

@@ -18,6 +18,9 @@ export function MarcoNav({ usuario }: { usuario: Usuario | null }) {
           <span className="logo__marca" aria-hidden="true" />
           <span>SORFELD</span>
         </button>
+        <a className="nav__link" href="/price">
+          Price
+        </a>
         <a className="nav__link" href="/downloads">
           Downloads
         </a>

@@ -410,3 +410,28 @@ code {
 .legal ul {
   margin-bottom: 16px;
 }
+
+/* Precio: la letra pequeña va debajo de los botones. */
+.precio__letra-peq {
+  margin-top: 24px;
+  line-height: 1.7;
+}
+
+/* Ficha de precio de la portada: bajo la barra, centrada, dentro de la zona con pointer-events del lienzo. */
+.portada__precio {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.portada__precio:hover,
+.portada__precio:focus-visible {
+  color: var(--ink);
+}
