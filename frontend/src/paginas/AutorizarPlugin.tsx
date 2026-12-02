@@ -5,8 +5,62 @@ import type { Codigo, Usuario } from '../api/generated/model';
 import { Aviso } from '../componentes/Aviso';
 import { Guarda } from '../componentes/Guarda';
 import { MarcoPagina } from '../componentes/MarcoPagina';
+import { useIdioma, useTextos } from '../hooks/useIdioma';
 import { useSesion } from '../hooks/useSesion';
 import { traducirErrorApi } from '../mensajes';
+
+const TEXTOS = {
+  en: {
+    titulo: 'Activate a device',
+    soloDesdePlugin:
+      'This page only works when the plugin opens it. Open the plugin in your DAW and choose Sign in with browser.',
+    esteEquipo: 'This computer',
+    sinConfirmar: 'Confirm your email first. The plugin cannot be activated with an unconfirmed account.',
+    enlaceEnviado: (email: string) =>
+      `The link we sent to ${email} brings you back here automatically. If it expired, register the same email again to get a new one.`,
+    limite: 'You already have the maximum of 3 active devices. Remove one and try again.',
+    gestionarEquipos: 'Manage devices',
+    pruebaUsada: (equipo: string) =>
+      `${equipo} already used its free trial. A subscription is needed to activate it.`,
+    suscribirse: 'Subscribe',
+    quiereUsar: (equipo: string, email: string) => (
+      <>
+        <b>{equipo}</b> wants to use <b>{email}</b>. Approving links this computer to your account and starts (or
+        continues) your trial.
+      </>
+    ),
+    cuentaPara: 'Counts toward the 3-device limit',
+    quitarCuando: 'You can remove it any time from the account page',
+    aprobando: 'Approving…',
+    aprobar: (equipo: string) => `Approve ${equipo}`,
+    noEsTuyo: 'Not yours? Close this tab and run the plugin on your own computer, or change your password.',
+  },
+  es: {
+    titulo: 'Activar un equipo',
+    soloDesdePlugin:
+      'Esta página solo funciona cuando la abre el plugin. Abre el plugin en tu DAW y elige Entrar con el navegador.',
+    esteEquipo: 'Este equipo',
+    sinConfirmar: 'Confirma tu correo primero. El plugin no se puede activar con una cuenta sin confirmar.',
+    enlaceEnviado: (email: string) =>
+      `El enlace que enviamos a ${email} te trae aquí solo. Si caducó, vuelve a registrar el mismo correo para recibir otro.`,
+    limite: 'Ya tienes el máximo de 3 equipos activos. Quita uno e inténtalo otra vez.',
+    gestionarEquipos: 'Gestionar equipos',
+    pruebaUsada: (equipo: string) =>
+      `${equipo} ya usó su prueba gratuita. Hace falta una suscripción para activarlo.`,
+    suscribirse: 'Suscribirse',
+    quiereUsar: (equipo: string, email: string) => (
+      <>
+        <b>{equipo}</b> quiere usar <b>{email}</b>. Al aprobarlo vinculas este equipo a tu cuenta y empieza (o
+        continúa) tu prueba.
+      </>
+    ),
+    cuentaPara: 'Ocupa una de las 3 plazas de equipos',
+    quitarCuando: 'Puedes quitarlo cuando quieras desde la página de la cuenta',
+    aprobando: 'Aprobando…',
+    aprobar: (equipo: string) => `Aprobar ${equipo}`,
+    noEsTuyo: '¿No es tuyo? Cierra esta pestaña y ejecuta el plugin en tu equipo, o cambia tu contraseña.',
+  },
+} as const;
 
 /** Parámetros que pone el plugin en la URL (ver `plugin-base/src/licencia/pkce.rs::url`). */
 interface DatosPlugin {
@@ -19,25 +73,23 @@ interface DatosPlugin {
 
 export function AutorizarPlugin({ ruta }: { ruta: Ruta }) {
   const { usuario } = useSesion();
-  const datos = leerDatos(ruta);
+  const t = useTextos(TEXTOS);
+  const datos = leerDatos(ruta, t.esteEquipo);
 
   return (
-    <MarcoPagina titulo="Activate a device" usuario={usuario}>
+    <MarcoPagina titulo={t.titulo} usuario={usuario}>
       {datos ? (
         <Guarda camino={rutaConConsulta()}>
           {(u) => <Confirmacion datos={datos} usuario={u} />}
         </Guarda>
       ) : (
-        <Aviso tono="error">
-          This page only works when the plugin opens it. Open the plugin in your DAW and choose{' '}
-          <b>Sign in with browser</b>.
-        </Aviso>
+        <Aviso tono="error">{t.soloDesdePlugin}</Aviso>
       )}
     </MarcoPagina>
   );
 }
 
-function leerDatos(ruta: Ruta): DatosPlugin | null {
+function leerDatos(ruta: Ruta, porDefecto: string): DatosPlugin | null {
   const p = ruta.parametros;
   const port = p.get('port');
   const state = p.get('state');
@@ -45,10 +97,12 @@ function leerDatos(ruta: Ruta): DatosPlugin | null {
   const machine = p.get('machine');
   // El puerto es el único dato con forma fija; el resto son cadenas opacas que se devuelven tal cual.
   if (!port || !/^\d{1,5}$/.test(port) || !state || !challenge || !machine) return null;
-  return { port, state, challenge, machine, device: p.get('device') ?? 'This computer' };
+  return { port, state, challenge, machine, device: p.get('device') ?? porDefecto };
 }
 
 function Confirmacion({ datos, usuario }: { datos: DatosPlugin; usuario: Usuario }) {
+  const idioma = useIdioma();
+  const t = useTextos(TEXTOS);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
   const [bloqueo, setBloqueo] = useState<'verificar' | 'dispositivos' | 'prueba' | null>(null);
@@ -76,7 +130,7 @@ function Confirmacion({ datos, usuario }: { datos: DatosPlugin; usuario: Usuario
       if (codigo === 'EMAIL_NOT_VERIFIED') setBloqueo('verificar');
       else if (codigo === 'DEVICE_LIMIT_REACHED') setBloqueo('dispositivos');
       else if (codigo === 'TRIAL_ALREADY_USED_ON_DEVICE') setBloqueo('prueba');
-      else setError(traducirErrorApi(err));
+      else setError(traducirErrorApi(err, idioma));
     } finally {
       setCargando(false);
     }
@@ -85,13 +139,8 @@ function Confirmacion({ datos, usuario }: { datos: DatosPlugin; usuario: Usuario
   if (bloqueo === 'verificar') {
     return (
       <div className="tarjeta">
-        <Aviso tono="error">
-          Confirm your email first. The plugin cannot be activated with an unconfirmed account.
-        </Aviso>
-        <p className="nota-peq">
-          The link we sent to {usuario.email} brings you back here automatically. If it expired, register the
-          same email again to get a new one.
-        </p>
+        <Aviso tono="error">{t.sinConfirmar}</Aviso>
+        <p className="nota-peq">{t.enlaceEnviado(usuario.email)}</p>
       </div>
     );
   }
@@ -99,11 +148,9 @@ function Confirmacion({ datos, usuario }: { datos: DatosPlugin; usuario: Usuario
   if (bloqueo === 'dispositivos') {
     return (
       <div className="tarjeta">
-        <Aviso tono="error">
-          You already have the maximum of 3 active devices. Remove one and try again.
-        </Aviso>
+        <Aviso tono="error">{t.limite}</Aviso>
         <button type="button" className="btn-primario" onClick={() => ir('/account')}>
-          Manage devices
+          {t.gestionarEquipos}
         </button>
       </div>
     );
@@ -112,11 +159,9 @@ function Confirmacion({ datos, usuario }: { datos: DatosPlugin; usuario: Usuario
   if (bloqueo === 'prueba') {
     return (
       <div className="tarjeta">
-        <Aviso tono="error">
-          <b>{datos.device}</b> already used its free trial. A subscription is needed to activate it.
-        </Aviso>
+        <Aviso tono="error">{t.pruebaUsada(datos.device)}</Aviso>
         <button type="button" className="btn-primario" onClick={() => ir('/account')}>
-          Subscribe
+          {t.suscribirse}
         </button>
       </div>
     );
@@ -124,20 +169,15 @@ function Confirmacion({ datos, usuario }: { datos: DatosPlugin; usuario: Usuario
 
   return (
     <div className="tarjeta">
-      <p className="precio__sub">
-        <b>{datos.device}</b> wants to use <b>{usuario.email}</b>. Approving links this computer to your account
-        and starts (or continues) your trial.
-      </p>
+      <p className="precio__sub">{t.quiereUsar(datos.device, usuario.email)}</p>
       <ul className="lista">
-        <li>Counts toward the 3-device limit</li>
-        <li>You can remove it any time from the account page</li>
+        <li>{t.cuentaPara}</li>
+        <li>{t.quitarCuando}</li>
       </ul>
       <button type="button" className="btn-primario" disabled={cargando} onClick={autorizar}>
-        {cargando ? 'Approving…' : `Approve ${datos.device}`}
+        {cargando ? t.aprobando : t.aprobar(datos.device)}
       </button>
-      <p className="nota-peq">
-        Not yours? Close this tab and run the plugin on your own computer, or change your password.
-      </p>
+      <p className="nota-peq">{t.noEsTuyo}</p>
       {error && <Aviso tono="error">{error}</Aviso>}
     </div>
   );

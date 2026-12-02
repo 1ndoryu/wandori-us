@@ -5,6 +5,44 @@ import { Aviso } from '../componentes/Aviso';
 import { CampoFormulario } from '../componentes/CampoFormulario';
 import { MarcoPagina } from '../componentes/MarcoPagina';
 import { traducirErrorApi } from '../mensajes';
+import { useIdioma, useTextos } from '../hooks/useIdioma';
+
+const TEXTOS = {
+  en: {
+    tituloPedir: 'Reset password',
+    enviado: 'If that email has an account, a reset link is on its way.',
+    validez: 'The link is valid for one hour and can be used once.',
+    volver: 'Back to sign in',
+    intro: 'Enter your email and we will send you a link to choose a new password.',
+    enviar: 'Send reset link',
+    enviando: 'Sending…',
+    tituloNueva: 'Choose a new password',
+    nueva: 'New password',
+    guardar: 'Set new password',
+    guardando: 'Saving…',
+    hecha: 'Password updated',
+    cambiada: 'Your password is changed. For security, every activated device was signed out and has to be activated again from the plugin.',
+    entrar: 'Sign in',
+    invalido: 'This reset link is invalid or already used.',
+  },
+  es: {
+    tituloPedir: 'Restablecer contraseña',
+    enviado: 'Si ese correo tiene cuenta, el enlace para restablecerla va de camino.',
+    validez: 'El enlace vale una hora y solo se puede usar una vez.',
+    volver: 'Volver a entrar',
+    intro: 'Escribe tu correo y te enviamos un enlace para elegir una contraseña nueva.',
+    enviar: 'Enviar enlace',
+    enviando: 'Enviando…',
+    tituloNueva: 'Elige una contraseña nueva',
+    nueva: 'Contraseña nueva',
+    guardar: 'Guardar contraseña',
+    guardando: 'Guardando…',
+    hecha: 'Contraseña actualizada',
+    cambiada: 'Tu contraseña cambió. Por seguridad, todos los equipos activados cerraron sesión y hay que activarlos otra vez desde el plugin.',
+    entrar: 'Entrar',
+    invalido: 'Este enlace no es válido o ya se usó.',
+  },
+} as const;
 
 /**
  * Dos modos en la misma ruta: `/forgot` pide el enlace y `/reset?token=…` fija la contraseña nueva.
@@ -16,6 +54,8 @@ export function Recuperar({ ruta }: { ruta: Ruta }) {
 }
 
 function PedirEnlace() {
+  const idioma = useIdioma();
+  const t = useTextos(TEXTOS);
   const [email, setEmail] = useState('');
   const [cargando, setCargando] = useState(false);
   const [enviado, setEnviado] = useState(false);
@@ -29,29 +69,29 @@ function PedirEnlace() {
       await postApiAuthForgotPassword({ email });
       setEnviado(true);
     } catch (err) {
-      setError(traducirErrorApi(err));
+      setError(traducirErrorApi(err, idioma));
     } finally {
       setCargando(false);
     }
   };
 
   return (
-    <MarcoPagina titulo="Reset password">
+    <MarcoPagina titulo={t.tituloPedir}>
       {enviado ? (
         <div className="tarjeta">
           {/* El backend responde 200 exista o no la cuenta: no se puede (ni se debe) decir si está registrada. */}
-          <Aviso tono="ok">If that email has an account, a reset link is on its way.</Aviso>
-          <p className="nota-peq">The link is valid for one hour and can be used once.</p>
+          <Aviso tono="ok">{t.enviado}</Aviso>
+          <p className="nota-peq">{t.validez}</p>
           <a className="btn-primario btn-enlace" href="/login">
-            Back to sign in
+            {t.volver}
           </a>
         </div>
       ) : (
         <form className="tarjeta" onSubmit={enviar}>
-          <p className="precio__sub">Enter your email and we will send you a link to choose a new password.</p>
-          <CampoFormulario etiqueta="Email" tipo="email" autoComplete="email" valor={email} alCambiar={setEmail} />
+          <p className="precio__sub">{t.intro}</p>
+          <CampoFormulario etiqueta={t.email} tipo="email" autoComplete="email" valor={email} alCambiar={setEmail} />
           <button type="submit" className="btn-primario" disabled={cargando}>
-            {cargando ? 'Sending…' : 'Send reset link'}
+            {cargando ? t.enviando : t.enviar}
           </button>
           {error && <Aviso tono="error">{error}</Aviso>}
         </form>
@@ -61,6 +101,8 @@ function PedirEnlace() {
 }
 
 function NuevaClave({ token }: { token: string }) {
+  const idioma = useIdioma();
+  const t = useTextos(TEXTOS);
   const [password, setPassword] = useState('');
   const [repetida, setRepetida] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -70,7 +112,7 @@ function NuevaClave({ token }: { token: string }) {
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== repetida) {
-      setError('The two passwords do not match.');
+      setError(t.clavesDistintas);
       return;
     }
     setCargando(true);
@@ -79,7 +121,7 @@ function NuevaClave({ token }: { token: string }) {
       await postApiAuthResetPassword({ token, new_password: password });
       setHecha(true);
     } catch (err) {
-      setError(traducirErrorApi(err, 'This reset link is invalid or already used.'));
+      setError(traducirErrorApi(err, idioma, t.invalido));
     } finally {
       setCargando(false);
     }
@@ -87,14 +129,11 @@ function NuevaClave({ token }: { token: string }) {
 
   if (hecha) {
     return (
-      <MarcoPagina titulo="Password updated">
+      <MarcoPagina titulo={t.hecha}>
         <div className="tarjeta">
-          <Aviso tono="ok">
-            Your password is changed. For security, every activated device was signed out and has to be activated
-            again from the plugin.
-          </Aviso>
+          <Aviso tono="ok">{t.cambiada}</Aviso>
           <a className="btn-primario btn-enlace" href="/login">
-            Sign in
+            {t.entrar}
           </a>
         </div>
       </MarcoPagina>
@@ -102,19 +141,21 @@ function NuevaClave({ token }: { token: string }) {
   }
 
   return (
-    <MarcoPagina titulo="Choose a new password">
+    <MarcoPagina titulo={t.tituloNueva}>
       <form className="tarjeta" onSubmit={enviar}>
         <CampoFormulario
-          nombre="new-password" etiqueta="New password"
+          nombre="new-password"
+          etiqueta={t.nueva}
           tipo="password"
           autoComplete="new-password"
           valor={password}
           alCambiar={setPassword}
           minimo={8}
-          ayuda="At least 8 characters."
+          ayuda={t.alMenos8}
         />
         <CampoFormulario
-          nombre="confirm-password" etiqueta="Repeat password"
+          nombre="confirm-password"
+          etiqueta={t.repetirClave}
           tipo="password"
           autoComplete="new-password"
           valor={repetida}
@@ -122,7 +163,7 @@ function NuevaClave({ token }: { token: string }) {
           minimo={8}
         />
         <button type="submit" className="btn-primario" disabled={cargando}>
-          {cargando ? 'Saving…' : 'Set new password'}
+          {cargando ? t.guardando : t.guardar}
         </button>
         {error && <Aviso tono="error">{error}</Aviso>}
       </form>

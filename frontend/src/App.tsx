@@ -2,10 +2,12 @@ import { useEffect } from 'react';
 import { alPrincipio, fijarTitulo, interceptarEnlaces } from './adapters/navegacion';
 import { MarcoPagina } from './componentes/MarcoPagina';
 import { useRuta } from './hooks/useRuta';
+import type { Idioma } from './adapters/idioma';
 import { Cuenta } from './paginas/Cuenta';
 import { Descargas } from './paginas/Descargas';
 import { Entrar } from './paginas/Entrar';
 import { Portada } from './paginas/Portada';
+import { useIdioma, useTextos } from './hooks/useIdioma';
 import { Recuperar } from './paginas/Recuperar';
 import { Registrar } from './paginas/Registrar';
 import { Verificar } from './paginas/Verificar';
@@ -21,43 +23,43 @@ import { Precio } from './paginas/Precio';
  */
 // Título de la pestaña por ruta: en una SPA que comparte `index.html`, si no se fija aquí todas las
 // páginas interiores lucen «Account» en el historial y en las pestañas.
-const TITULOS: Record<string, string> = {
-  '/': 'SORFELD — Audio Instruments',
-  '/price': 'SORFELD // Price',
-  '/downloads': 'SORFELD // Downloads',
-  '/account': 'SORFELD // Account',
-  '/changelog': 'SORFELD // Changelog',
-  '/login': 'SORFELD // Sign in',
-  '/register': 'SORFELD // Create account',
-  '/verify': 'SORFELD // Confirm email',
-  '/auth/verify': 'SORFELD // Confirm email',
-  '/forgot': 'SORFELD // Reset password',
-  '/reset': 'SORFELD // Reset password',
-  '/auth/reset': 'SORFELD // Reset password',
-  '/reset-password': 'SORFELD // Reset password',
-  '/auth/plugin': 'SORFELD // Activate device',
-  '/legal/terms': 'SORFELD // Terms',
-  '/legal/eula': 'SORFELD // Terms',
-  '/legal/privacy': 'SORFELD // Privacy',
-  '/legal/refunds': 'SORFELD // Refunds',
+const TITULOS: Record<string, Record<Idioma, string>> = {
+  '/': { en: 'SORFELD — Audio Instruments', es: 'SORFELD — Instrumentos de audio' },
+  '/price': { en: 'SORFELD // Price', es: 'SORFELD // Precio' },
+  '/downloads': { en: 'SORFELD // Downloads', es: 'SORFELD // Descargas' },
+  '/account': { en: 'SORFELD // Account', es: 'SORFELD // Cuenta' },
+  '/changelog': { en: 'SORFELD // Changelog', es: 'SORFELD // Cambios' },
+  '/login': { en: 'SORFELD // Sign in', es: 'SORFELD // Entrar' },
+  '/register': { en: 'SORFELD // Create account', es: 'SORFELD // Crear cuenta' },
+  '/verify': { en: 'SORFELD // Confirm email', es: 'SORFELD // Confirmar correo' },
+  '/auth/verify': { en: 'SORFELD // Confirm email', es: 'SORFELD // Confirmar correo' },
+  '/forgot': { en: 'SORFELD // Reset password', es: 'SORFELD // Restablecer contraseña' },
+  '/reset': { en: 'SORFELD // Reset password', es: 'SORFELD // Restablecer contraseña' },
+  '/auth/reset': { en: 'SORFELD // Reset password', es: 'SORFELD // Restablecer contraseña' },
+  '/reset-password': { en: 'SORFELD // Reset password', es: 'SORFELD // Restablecer contraseña' },
+  '/auth/plugin': { en: 'SORFELD // Activate device', es: 'SORFELD // Activar equipo' },
+  '/legal/terms': { en: 'SORFELD // Terms', es: 'SORFELD // Términos' },
+  '/legal/eula': { en: 'SORFELD // Terms', es: 'SORFELD // Términos' },
+  '/legal/privacy': { en: 'SORFELD // Privacy', es: 'SORFELD // Privacidad' },
+  '/legal/refunds': { en: 'SORFELD // Refunds', es: 'SORFELD // Reembolsos' },
 };
 
 export function App() {
   const ruta = useRuta();
+  const idioma = useIdioma();
+  const t = useTextos({ en: {}, es: {} });
 
   useEffect(() => {
-    fijarTitulo(TITULOS[ruta.camino] ?? 'SORFELD // Not found');
+    // El título de la pestaña sigue al idioma: en una SPA que comparte `index.html`, si no se fija aquí todas
+    // las páginas interiores lucen lo mismo en el historial, y al conmutar se quedaría en el idioma anterior.
+    fijarTitulo(TITULOS[ruta.camino]?.[idioma] ?? `SORFELD // ${t.noEncontrada}`);
     alPrincipio();
-  }, [ruta.camino]);
+  }, [ruta.camino, idioma, t.noEncontrada]);
 
-  return (
-    <InterceptarEnlaces>
-      {contenido(ruta)}
-    </InterceptarEnlaces>
-  );
+  return <InterceptarEnlaces>{contenido(ruta, t)}</InterceptarEnlaces>;
 }
 
-function contenido(ruta: ReturnType<typeof useRuta>) {
+function contenido(ruta: ReturnType<typeof useRuta>, t: Record<string, string>) {
   switch (ruta.camino) {
     case '/':
       return <Portada />;
@@ -92,12 +94,12 @@ function contenido(ruta: ReturnType<typeof useRuta>) {
       return <Legal ruta={ruta} />;
     default:
       return (
-        <MarcoPagina titulo="Page not found">
+        <MarcoPagina titulo={t.noEncontrada}>
           <p className="dato-suave">
-            There is nothing at <code>{ruta.camino}</code>.
+            {t.noHayNada} <code>{ruta.camino}</code>.
           </p>
           <a className="btn-primario btn-enlace" href="/">
-            Back to SORFELD
+            {t.volverAlInicio}
           </a>
         </MarcoPagina>
       );

@@ -3,6 +3,8 @@ import { ir } from '../adapters/navegacion';
 import { postApiAuthLogout } from '../api/generated/cuentas/cuentas';
 import type { Usuario } from '../api/generated/model';
 import { olvidarSesion } from '../hooks/useSesion';
+import { useTextos } from '../hooks/useIdioma';
+import { ConmutadorIdioma } from './ConmutadorIdioma';
 
 interface MarcoPaginaProps {
   titulo: string;
@@ -16,6 +18,7 @@ interface MarcoPaginaProps {
  * estas páginas son documentos planos con scroll, así que llevan su propio encabezado.
  */
 export function MarcoPagina({ titulo, usuario, ancho = 'normal', children }: MarcoPaginaProps) {
+  const t = useTextos({ en: {}, es: {} });
   const cerrarSesion = async () => {
     await postApiAuthLogout().catch(() => {});
     olvidarSesion();
@@ -26,35 +29,36 @@ export function MarcoPagina({ titulo, usuario, ancho = 'normal', children }: Mar
     <div className="pagina">
       <header className="nav">
         <div className="nav__izq">
-          <a className="logo" href="/" aria-label="Sorfeld home">
+          <a className="logo" href="/" aria-label={t.volverAlInicio}>
             <span className="logo__marca" aria-hidden="true" />
             <span>SORFELD</span>
           </a>
           <a className="nav__link" href="/price">
-            Price
+            {t.precio}
           </a>
           <a className="nav__link" href="/downloads">
-            Downloads
+            {t.descargas}
           </a>
           <a className="nav__link" href="/account">
-            Account
+            {t.cuenta}
           </a>
         </div>
         <div className="nav__der">
+          <ConmutadorIdioma />
           {usuario ? (
             <>
               <span className="nav__usuario">{usuario.email}</span>
               <button type="button" className="nav__login" onClick={cerrarSesion}>
-                Logout
+                {t.salir}
               </button>
             </>
           ) : (
             <>
               <a className="nav__login" href="/login">
-                Login
+                {t.entrar}
               </a>
               <a className="nav__login" href="/register">
-                Create Account
+                {t.registrarse}
               </a>
             </>
           )}
@@ -69,11 +73,11 @@ export function MarcoPagina({ titulo, usuario, ancho = 'normal', children }: Mar
       <footer className="pagina__pie">
         <span>SORFELD</span>
         <span className="pagina__pie-links">
-          <a href="/downloads">Downloads</a>
-          <a href="/changelog">Changelog</a>
-          <a href="/legal/terms">Terms</a>
-          <a href="/legal/privacy">Privacy</a>
-          <a href="/legal/refunds">Refunds</a>
+          <a href="/downloads">{t.descargas}</a>
+          <a href="/changelog">{t.cambios}</a>
+          <a href="/legal/terms">{t.terminos}</a>
+          <a href="/legal/privacy">{t.privacidad}</a>
+          <a href="/legal/refunds">{t.reembolsos}</a>
         </span>
       </footer>
     </div>

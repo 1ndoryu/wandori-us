@@ -5,6 +5,7 @@ import type { Plugin, UltimaVersion } from '../api/generated/model';
 import { Aviso } from '../componentes/Aviso';
 import { MarcoPagina } from '../componentes/MarcoPagina';
 import { useSesion } from '../hooks/useSesion';
+import { useIdioma, useTextos } from '../hooks/useIdioma';
 import { traducirErrorApi } from '../mensajes';
 
 interface Entrada {
@@ -12,11 +13,52 @@ interface Entrada {
   version: UltimaVersion | null;
 }
 
+const TEXTOS = {
+  en: {
+    titulo: 'Downloads',
+    soloVer: 'You can browse versions now. Signing in with a confirmed email is required to download.',
+    sinNada: 'No instruments published yet.',
+    pronto: 'coming soon',
+    archivo: 'File',
+    tamano: 'Size',
+    descargar: (v: string) => `Download v${v}`,
+    entrar: 'Sign in to download',
+    noPublicado: 'The installer for this instrument is not published yet.',
+    despues: 'After downloading',
+    pasos: [
+      'Run the installer. Windows may show “Windows protected your PC”: click More info, then Run anyway.',
+      'Open the plugin in your DAW and choose Sign in with browser.',
+      'The browser opens this site: sign in and approve the device. Your 14-day trial starts automatically.',
+    ],
+    hash: 'Check the SHA-256 before running the file: certutil -hashfile <file> SHA256 in a Command Prompt shows the same value as above.',
+  },
+  es: {
+    titulo: 'Descargas',
+    soloVer: 'Puedes ver las versiones. Para descargar hay que entrar con un correo confirmado.',
+    sinNada: 'Todavía no hay instrumentos publicados.',
+    pronto: 'próximamente',
+    archivo: 'Archivo',
+    tamano: 'Tamaño',
+    descargar: (v: string) => `Descargar v${v}`,
+    entrar: 'Entra para descargar',
+    noPublicado: 'El instalador de este instrumento aún no está publicado.',
+    despues: 'Después de descargar',
+    pasos: [
+      'Ejecuta el instalador. Windows puede enseñar “Windows protegió tu PC”: pulsa Más información y luego Ejecutar de todas formas.',
+      'Abre el plugin en tu DAW y elige Entrar con el navegador.',
+      'El navegador abre este sitio: entra y aprueba el equipo. La prueba de 14 días empieza sola.',
+    ],
+    hash: 'Comprueba el SHA-256 antes de ejecutar el archivo: certutil -hashfile <archivo> SHA256 en una ventana de comandos enseña el mismo valor que arriba.',
+  },
+} as const;
+
 function tamano(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export function Descargas() {
+  const idioma = useIdioma();
+  const t = useTextos(TEXTOS);
   const { usuario } = useSesion();
   const [entradas, setEntradas] = useState<Entrada[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -40,12 +82,12 @@ export function Descargas() {
           }),
         );
       })
-      .catch((err) => vivo && setError(traducirErrorApi(err)))
+      .catch((err) => vivo && setError(traducirErrorApi(err, idioma)))
       .finally(() => vivo && setCargando(false));
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [idioma]);
 
   const descargar = (version: UltimaVersion) => {
     if (!usuario) {
@@ -57,60 +99,53 @@ export function Descargas() {
   };
 
   return (
-    <MarcoPagina titulo="Downloads" usuario={usuario} ancho="ancho">
-      {!usuario && (
-        <Aviso>
-          You can browse versions now. Signing in with a confirmed email is required to download.
-        </Aviso>
-      )}
+    <MarcoPagina titulo={t.titulo} usuario={usuario} ancho="ancho">
+      {!usuario && <Aviso>{t.soloVer}</Aviso>}
       {error && <Aviso tono="error">{error}</Aviso>}
-      {cargando && <Aviso>Loading releases…</Aviso>}
+      {cargando && <Aviso>{t.cargandoVersiones}</Aviso>}
 
-      {!cargando && entradas.length === 0 && !error && (
-        <Aviso>No instruments published yet.</Aviso>
-      )}
+      {!cargando && entradas.length === 0 && !error && <Aviso>{t.sinNada}</Aviso>}
 
       <div className="descargas">
         {entradas.map(({ plugin, version }) => (
           <article key={plugin.slug} className="descarga">
             <header className="descarga__top">
               <h2 className="descarga__nombre">{plugin.name}</h2>
-              <span className="dato-suave">{version ? `v${version.latest_version} · win-x64` : 'coming soon'}</span>
+              <span className="dato-suave">
+                {version ? `v${version.latest_version} · win-x64` : t.pronto}
+              </span>
             </header>
-            <p className="dato-suave">{plugin.tagline_es}</p>
+            <p className="dato-suave">{idioma === 'es' ? plugin.tagline_es : plugin.tagline_en}</p>
 
             {version ? (
               <>
                 <dl className="ficha">
-                  <dt>File</dt>
+                  <dt>{t.archivo}</dt>
                   <dd>{version.artifact.filename}</dd>
-                  <dt>Size</dt>
+                  <dt>{t.tamano}</dt>
                   <dd>{tamano(version.artifact.size_bytes)}</dd>
                   <dt>SHA-256</dt>
                   <dd className="ficha__hash">{version.artifact.sha256}</dd>
                 </dl>
                 <button type="button" className="btn-primario" onClick={() => descargar(version)}>
-                  {usuario ? `Download v${version.latest_version}` : 'Sign in to download'}
+                  {usuario ? t.descargar(version.latest_version) : t.entrar}
                 </button>
               </>
             ) : (
-              <p className="dato-suave">The installer for this instrument is not published yet.</p>
+              <p className="dato-suave">{t.noPublicado}</p>
             )}
           </article>
         ))}
       </div>
 
       <section className="seccion">
-        <h2 className="seccion__titulo">After downloading</h2>
+        <h2 className="seccion__titulo">{t.despues}</h2>
         <ol className="pasos">
-          <li>Run the installer. Windows may show <b>“Windows protected your PC”</b>: click <b>More info</b>, then <b>Run anyway</b>.</li>
-          <li>Open the plugin in your DAW and choose <b>Sign in with browser</b>.</li>
-          <li>The browser opens this site: sign in and approve the device. Your 14-day trial starts automatically.</li>
+          {t.pasos.map((paso) => (
+            <li key={paso}>{paso}</li>
+          ))}
         </ol>
-        <p className="nota-peq">
-          Check the SHA-256 before running the file:{' '}
-          <code>certutil -hashfile &lt;file&gt; SHA256</code> in a Command Prompt shows the same value as above.
-        </p>
+        <p className="nota-peq">{t.hash}</p>
       </section>
     </MarcoPagina>
   );

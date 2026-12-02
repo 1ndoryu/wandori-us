@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { getApiPlugins, getApiPluginsSlugChangelog } from '../api/generated/catalogo/catalogo';
 import type { Changelog, Plugin } from '../api/generated/model';
+import { useIdioma } from './useIdioma';
 import { traducirErrorApi } from '../mensajes';
 
 /** Carga el catálogo y el historial del plugin pedido; sin `slug` enseña el primero del catálogo. */
 export function useCambios(slug: string | null) {
+  const idioma = useIdioma();
   const [plugin, setPlugin] = useState<Plugin | null>(null);
   const [historial, setHistorial] = useState<Changelog | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -25,12 +27,12 @@ export function useCambios(slug: string | null) {
         const cambios = await getApiPluginsSlugChangelog(elegido.slug);
         if (vivo && cambios.status === 200) setHistorial(cambios.data);
       })
-      .catch((err) => vivo && setError(traducirErrorApi(err)))
+      .catch((err) => vivo && setError(traducirErrorApi(err, idioma)))
       .finally(() => vivo && setCargando(false));
     return () => {
       vivo = false;
     };
-  }, [slug]);
+  }, [slug, idioma]);
 
   return { plugin, historial, cargando, error };
 }

@@ -437,3 +437,14 @@ a.nav__login {
     display: none;
   }
 }
+
+/* Conmutador de idioma: dos letras, mismo peso que el resto de la navegación, sin subrayado. */
+.nav__idioma {
+  text-decoration: none;
+  min-width: 2.2em;
+}
+
+.pagina .nav__idioma {
+  display: inline-flex;
+  align-items: center;
+}

@@ -5,8 +5,38 @@ import { Aviso } from '../componentes/Aviso';
 import { CampoFormulario } from '../componentes/CampoFormulario';
 import { MarcoPagina } from '../componentes/MarcoPagina';
 import { traducirErrorApi } from '../mensajes';
+import { useIdioma, useTextos } from '../hooks/useIdioma';
+
+const TEXTOS = {
+  en: {
+    titulo: 'Create account',
+    correoEnviado: 'Check your email',
+    enviado: (email: string) =>
+      `We sent a confirmation link to ${email}. Open it to activate your account and start the 14-day trial.`,
+    validez: 'The link is valid for 24 hours. If it does not arrive, check the spam folder or register again.',
+    irEntrar: 'Go to sign in',
+    crear: 'Create Account',
+    creando: 'Creating…',
+    yaTengo: 'I already have an account',
+    nota: 'Creating an account starts a 14-day free trial on the first device you activate. No credit card required.',
+  },
+  es: {
+    titulo: 'Crear cuenta',
+    correoEnviado: 'Revisa tu correo',
+    enviado: (email: string) =>
+      `Enviamos un enlace de confirmación a ${email}. Ábrelo para activar tu cuenta y empezar la prueba de 14 días.`,
+    validez: 'El enlace vale 24 horas. Si no llega, mira en la carpeta de spam o vuelve a registrarte.',
+    irEntrar: 'Ir a entrar',
+    crear: 'Crear cuenta',
+    creando: 'Creando…',
+    yaTengo: 'Ya tengo una cuenta',
+    nota: 'Crear una cuenta inicia una prueba gratuita de 14 días en el primer equipo que actives. Sin tarjeta.',
+  },
+} as const;
 
 export function Registrar({ ruta }: { ruta: Ruta }) {
+  const idioma = useIdioma();
+  const t = useTextos(TEXTOS);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [repetida, setRepetida] = useState('');
@@ -21,16 +51,16 @@ export function Registrar({ ruta }: { ruta: Ruta }) {
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== repetida) {
-      setError('The two passwords do not match.');
+      setError(t.clavesDistintas);
       return;
     }
     setCargando(true);
     setError('');
     try {
-      await postApiAuthRegister({ email, password, locale: 'en', volver: volver ?? undefined });
+      await postApiAuthRegister({ email, password, locale: idioma, volver: volver ?? undefined });
       setCreada(true);
     } catch (err) {
-      setError(traducirErrorApi(err, 'Connection error. Try again.'));
+      setError(traducirErrorApi(err, idioma, t.errorConexion));
     } finally {
       setCargando(false);
     }
@@ -38,17 +68,12 @@ export function Registrar({ ruta }: { ruta: Ruta }) {
 
   if (creada) {
     return (
-      <MarcoPagina titulo="Check your email">
+      <MarcoPagina titulo={t.correoEnviado}>
         <div className="tarjeta">
-          <Aviso tono="ok">
-            We sent a confirmation link to <b>{email}</b>. Open it to activate your account and start the 14-day
-            trial.
-          </Aviso>
-          <p className="nota-peq">
-            The link is valid for 24 hours. If it does not arrive, check the spam folder or register again.
-          </p>
+          <Aviso tono="ok">{t.enviado(email)}</Aviso>
+          <p className="nota-peq">{t.validez}</p>
           <a className="btn-primario btn-enlace" href={volver ? `/login?volver=${encodeURIComponent(volver)}` : '/login'}>
-            Go to sign in
+            {t.irEntrar}
           </a>
         </div>
       </MarcoPagina>
@@ -56,20 +81,21 @@ export function Registrar({ ruta }: { ruta: Ruta }) {
   }
 
   return (
-    <MarcoPagina titulo="Create account">
+    <MarcoPagina titulo={t.titulo}>
       <form className="tarjeta" onSubmit={enviar}>
-        <CampoFormulario etiqueta="Email" tipo="email" autoComplete="email" valor={email} alCambiar={setEmail} />
+        <CampoFormulario etiqueta={t.email} tipo="email" autoComplete="email" valor={email} alCambiar={setEmail} />
         <CampoFormulario
-          etiqueta="Password"
+          etiqueta={t.clave}
           tipo="password"
           autoComplete="new-password"
           valor={password}
           alCambiar={setPassword}
           minimo={8}
-          ayuda="At least 8 characters."
+          ayuda={t.alMenos8}
         />
         <CampoFormulario
-          nombre="confirm-password" etiqueta="Repeat password"
+          nombre="confirm-password"
+          etiqueta={t.repetirClave}
           tipo="password"
           autoComplete="new-password"
           valor={repetida}
@@ -77,17 +103,18 @@ export function Registrar({ ruta }: { ruta: Ruta }) {
           minimo={8}
         />
         <button type="submit" className="btn-primario" disabled={cargando}>
-          {cargando ? 'Creating…' : 'Create Account'}
+          {cargando ? t.creando : t.crear}
         </button>
         {error && <Aviso tono="error">{error}</Aviso>}
-        <p className="nota-peq">
-          Creating an account starts a 14-day free trial on the first device you activate. No credit card
-          required.
-        </p>
+        <p className="nota-peq">{t.nota}</p>
       </form>
       <div className="enlaces-pagina">
-        <button type="button" className="enlace-boton" onClick={() => ir(volver ? `/login?volver=${encodeURIComponent(volver)}` : '/login')}>
-          I already have an account
+        <button
+          type="button"
+          className="enlace-boton"
+          onClick={() => ir(volver ? `/login?volver=${encodeURIComponent(volver)}` : '/login')}
+        >
+          {t.yaTengo}
         </button>
       </div>
     </MarcoPagina>

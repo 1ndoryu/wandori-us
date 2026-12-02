@@ -3,18 +3,26 @@ import { Aviso } from '../componentes/Aviso';
 import { MarcoPagina } from '../componentes/MarcoPagina';
 import { useCambios } from '../hooks/useCambios';
 import { useSesion } from '../hooks/useSesion';
+import { useIdioma, useTextos } from '../hooks/useIdioma';
+
+const TEXTOS = {
+  en: { titulo: 'Changelog' },
+  es: { titulo: 'Cambios' },
+} as const;
 
 /** `/changelog` (todos los plugins, en orden de publicación) y `/changelog?plugin=replica`. */
 export function Cambios({ ruta }: { ruta: Ruta }) {
+  const idioma = useIdioma();
+  const t = useTextos(TEXTOS);
   const { usuario } = useSesion();
   const { plugin, historial, cargando, error } = useCambios(ruta.parametros.get('plugin'));
 
   return (
-    <MarcoPagina titulo="Changelog" usuario={usuario}>
+    <MarcoPagina titulo={t.titulo} usuario={usuario}>
       {plugin && <h2 className="seccion__titulo">{plugin.name}</h2>}
-      {cargando && <Aviso>Loading releases…</Aviso>}
+      {cargando && <Aviso>{t.cargandoVersiones}</Aviso>}
       {error && <Aviso tono="error">{error}</Aviso>}
-      {!cargando && historial && historial.releases.length === 0 && <Aviso>No versions published yet.</Aviso>}
+      {!cargando && historial && historial.releases.length === 0 && <Aviso>{t.sinVersiones}</Aviso>}
 
       <div className="cambios">
         {historial?.releases.map((r) => (
@@ -25,9 +33,10 @@ export function Cambios({ ruta }: { ruta: Ruta }) {
                 {r.channel} · {new Date(r.published_at).toLocaleDateString()}
               </span>
             </header>
-            {/* El changelog llega en los dos idiomas: se enseña el inglés y el español queda para quien lo pida. */}
-            <p className="cambio__texto">{r.changelog_en}</p>
-            {r.changelog_es && r.changelog_es !== r.changelog_en && (
+            {/* El changelog llega en los dos idiomas: quien lee en español no debería abrir un plegable para
+                enterarse; el otro idioma queda por debajo, sin molestar. */}
+            <p className="cambio__texto">{idioma === 'es' ? r.changelog_es || r.changelog_en : r.changelog_en}</p>
+            {idioma === 'en' && r.changelog_es && r.changelog_es !== r.changelog_en && (
               <details className="cambio__es">
                 <summary>Español</summary>
                 <p className="cambio__texto">{r.changelog_es}</p>
