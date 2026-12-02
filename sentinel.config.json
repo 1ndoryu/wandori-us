@@ -46,7 +46,8 @@
           "minimumVersion": "",
           "protocolVersion": 0,
           "lockFile": ""
-        }
+        },
+        "directoryExceptions": ["paginas"]
       }
     }
   },
