@@ -1,0 +1,688 @@
+openapi: 3.1.0
+info:
+  title: Sorfeld API
+  version: 0.1.0
+  description: |
+    Contrato del backend de Sorfeld (§3.2 del plan). Esta es la única fuente del
+    cliente TypeScript de `frontend/src/api/`: `npm run codegen` (Orval) lo genera
+    y el resultado se versiona.
+  # Sin bloque `license`: OpenAPI 3.1 exige `identifier` o `url` y este contrato
+  # es privado del producto; inventar una URL de licencia solo rompería el validador.
+servers:
+  - url: http://127.0.0.1:3108
+    description: Staging en la VPS 89
+tags:
+  - name: salud
+  - name: cuentas
+  - name: licencias
+  - name: suscripcion
+  - name: catalogo
+paths:
+  /api/health:
+    get:
+      tags: [salud]
+      summary: Estado del servicio y de la base de datos
+      responses:
+        '200':
+          description: Servicio y base operativos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Salud' }
+        '503':
+          description: Servicio arrancado pero la base no responde
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Salud' }
+
+  /.well-known/sorfeld-keys.json:
+    get:
+      tags: [licencias]
+      summary: Claves públicas Ed25519 con las que se firman los leases
+      responses:
+        '200':
+          description: Lista de claves vigentes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Claves' }
+
+  /api/auth/register:
+    post:
+      tags: [cuentas]
+      summary: Crea la cuenta y manda el correo de verificación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Registro' }
+      responses:
+        '201':
+          description: Aceptado (también si el correo ya existía)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '400': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/auth/verify-email:
+    post:
+      tags: [cuentas]
+      summary: Confirma el correo con el token del enlace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Token' }
+      responses:
+        '200':
+          description: Correo confirmado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '400': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/auth/login:
+    post:
+      tags: [cuentas]
+      summary: Inicia sesión y devuelve la cookie HttpOnly
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credenciales' }
+      responses:
+        '200':
+          description: Sesión creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/auth/logout:
+    post:
+      tags: [cuentas]
+      summary: Cierra la sesión
+      responses:
+        '204':
+          description: Cookie borrada
+
+  /api/auth/forgot-password:
+    post:
+      tags: [cuentas]
+      summary: Envía el enlace de recuperación (siempre responde 200)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SoloCorreo' }
+      responses:
+        '200':
+          description: Aceptado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/auth/reset-password:
+    post:
+      tags: [cuentas]
+      summary: Cambia la contraseña y revoca los dispositivos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Reset' }
+      responses:
+        '200':
+          description: Contraseña cambiada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '400': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /api/me:
+    get:
+      tags: [cuentas]
+      summary: Usuario, trial, suscripción y cupo de equipos
+      responses:
+        '200':
+          description: Datos de la cuenta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cuenta' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /api/auth/plugin/authorize:
+    post:
+      tags: [licencias]
+      summary: Paso 1 del flujo PKCE del plugin (requiere sesión de navegador)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Autorizacion' }
+      responses:
+        '200':
+          description: Código de un solo uso para el plugin
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Codigo' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /api/auth/plugin/exchange:
+    post:
+      tags: [licencias]
+      summary: Paso 2 del flujo PKCE, canjea el código por refresh token y lease
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Canje' }
+      responses:
+        '200':
+          description: Primer lease firmado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Licencia' }
+        '400': { $ref: '#/components/responses/Error' }
+        '402': { $ref: '#/components/responses/Error' }
+
+  /api/licenses/refresh:
+    post:
+      tags: [licencias]
+      summary: Renueva el lease en segundo plano
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Renovacion' }
+      responses:
+        '200':
+          description: Lease nuevo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Lease' }
+        '401': { $ref: '#/components/responses/Error' }
+        '402': { $ref: '#/components/responses/Error' }
+
+  /api/devices:
+    get:
+      tags: [licencias]
+      summary: Equipos activos de la cuenta
+      responses:
+        '200':
+          description: Lista de equipos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dispositivos' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /api/devices/{id}:
+    delete:
+      tags: [licencias]
+      summary: Revoca un equipo (idempotente)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Revocado
+        '401': { $ref: '#/components/responses/Error' }
+
+  /api/billing/checkout:
+    post:
+      tags: [suscripcion]
+      summary: URL de Stripe Checkout para suscribirse
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Checkout' }
+      responses:
+        '200':
+          description: URL de Checkout
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Url' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /api/billing/portal:
+    post:
+      tags: [suscripcion]
+      summary: URL del Billing Portal de Stripe
+      responses:
+        '200':
+          description: URL del portal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Url' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /api/webhooks/stripe:
+    post:
+      tags: [suscripcion]
+      summary: Webhook de Stripe (autenticado por firma, idempotente)
+      parameters:
+        - name: Stripe-Signature
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Recibido (o duplicado ignorado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Webhook' }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /api/plugins:
+    get:
+      tags: [catalogo]
+      summary: Catálogo con la última versión estable
+      responses:
+        '200':
+          description: Plugins publicados
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [plugins]
+                properties:
+                  plugins:
+                    type: array
+                    items: { $ref: '#/components/schemas/Plugin' }
+
+  /api/releases/latest:
+    get:
+      tags: [catalogo]
+      summary: Última versión de un plugin (lo consulta el actualizador del VST)
+      parameters:
+        - name: plugin
+          in: query
+          required: true
+          schema: { type: string }
+        - name: os
+          in: query
+          required: false
+          schema: { type: string, default: win-x64 }
+        - name: version
+          in: query
+          required: false
+          description: Versión instalada, para calcular si hay actualización
+          schema: { type: string }
+      responses:
+        '200':
+          description: Última versión disponible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UltimaVersion' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/plugins/{slug}/changelog:
+    get:
+      tags: [catalogo]
+      summary: Historial de versiones de un plugin
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Versiones, la más nueva primero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Changelog' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/downloads/{artifact_id}:
+    get:
+      tags: [catalogo]
+      summary: Descarga un instalador (requiere sesión con correo confirmado)
+      parameters:
+        - name: artifact_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Binario del artefacto
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/admin/releases:
+    post:
+      tags: [catalogo]
+      summary: Publica una release (solo `release-plugin.mjs`, con X-Admin-Token)
+      parameters:
+        - name: X-Admin-Token
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevaRelease' }
+      responses:
+        '201':
+          description: Release creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReleaseCreada' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+
+components:
+  responses:
+    Error:
+      description: Error del contrato; `error` es el código que el cliente mira
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Salud:
+      type: object
+      required: [status, db]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        db: { type: string, enum: [ok, error] }
+
+    Error:
+      type: object
+      required: [error, detalle]
+      properties:
+        error:
+          type: string
+          description: BAD_REQUEST, EMAIL_NOT_VERIFIED, DEVICE_LIMIT_REACHED, TRIAL_ALREADY_USED_ON_DEVICE, DEVICE_REVOKED, SUBSCRIPTION_REQUIRED, DEVICE_UNKNOWN, INTERNAL…
+        detalle: { type: string }
+
+    Ok:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+
+    Token:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+
+    Registro:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        locale: { type: string, enum: [en, es] }
+
+    Credenciales:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+
+    SoloCorreo:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+
+    Reset:
+      type: object
+      required: [token, new_password]
+      properties:
+        token: { type: string }
+        new_password: { type: string, minLength: 8 }
+
+    Usuario:
+      type: object
+      required: [id, email, email_verified_at, preferred_locale, role]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        email_verified_at: { type: [string, 'null'], format: date-time }
+        preferred_locale: { type: string, enum: [en, es] }
+        role: { type: string, enum: [user, admin] }
+
+    Suscripcion:
+      type: object
+      required: [status, current_period_end, cancel_at_period_end]
+      properties:
+        status: { type: string, enum: [incomplete, active, past_due, canceled, unpaid] }
+        current_period_end: { type: [string, 'null'], format: date-time }
+        cancel_at_period_end: { type: boolean }
+
+    Trial:
+      type: object
+      required: [started_at, ends_at, revoked_at]
+      properties:
+        started_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+        revoked_at: { type: [string, 'null'], format: date-time }
+
+    Sesion:
+      type: object
+      required: [user]
+      properties:
+        user: { $ref: '#/components/schemas/Usuario' }
+
+    Cuenta:
+      type: object
+      required: [user, trial, subscription, active_devices_count, max_devices]
+      properties:
+        user: { $ref: '#/components/schemas/Usuario' }
+        trial:
+          oneOf:
+            - { $ref: '#/components/schemas/Trial' }
+            - { type: 'null' }
+        subscription:
+          oneOf:
+            - { $ref: '#/components/schemas/Suscripcion' }
+            - { type: 'null' }
+        active_devices_count: { type: integer }
+        max_devices: { type: integer }
+
+    Autorizacion:
+      type: object
+      required: [machine_hash, device_name, os_info, code_challenge]
+      properties:
+        machine_hash:
+          type: string
+          pattern: '^[0-9a-fA-F]{64}$'
+          description: SHA-256 hex de la huella de máquina
+        device_name: { type: string }
+        os_info: { type: string }
+        code_challenge:
+          type: string
+          description: BASE64URL(SHA256(code_verifier)), sin relleno
+
+    Codigo:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string }
+
+    Canje:
+      type: object
+      required: [code, code_verifier, machine_hash]
+      properties:
+        code: { type: string }
+        code_verifier: { type: string }
+        machine_hash: { type: string }
+
+    Renovacion:
+      type: object
+      required: [refresh_token, machine_hash]
+      properties:
+        refresh_token: { type: string }
+        machine_hash: { type: string }
+
+    Licencia:
+      type: object
+      required: [refresh_token, lease]
+      properties:
+        refresh_token: { type: string }
+        lease:
+          type: string
+          description: BASE64URL(json) + "." + BASE64URL(firma Ed25519)
+
+    Lease:
+      type: object
+      required: [lease]
+      properties:
+        lease: { type: string }
+
+    Claves:
+      type: object
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          items:
+            type: object
+            required: [kid, alg, crv, public_key_b64url]
+            properties:
+              kid: { type: string }
+              alg: { type: string }
+              crv: { type: string }
+              public_key_b64url: { type: string }
+
+    Dispositivo:
+      type: object
+      required: [id, device_name, os_info, last_seen_at, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        device_name: { type: string }
+        os_info: { type: string }
+        last_seen_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+
+    Dispositivos:
+      type: object
+      required: [devices, max_devices]
+      properties:
+        devices:
+          type: array
+          items: { $ref: '#/components/schemas/Dispositivo' }
+        max_devices: { type: integer }
+
+    Checkout:
+      type: object
+      properties:
+        locale: { type: string, enum: [en, es] }
+
+    Url:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, format: uri }
+
+    Webhook:
+      type: object
+      required: [received]
+      properties:
+        received: { type: boolean }
+        duplicado: { type: boolean }
+
+    Plugin:
+      type: object
+      required: [slug, name, tagline_en, tagline_es, vst3_class_id, status]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        tagline_en: { type: string }
+        tagline_es: { type: string }
+        vst3_class_id: { type: string }
+        status: { type: string, enum: [available, coming_soon, hidden] }
+        latest_version: { type: [string, 'null'] }
+        published_at: { type: [string, 'null'], format: date-time }
+
+    Artefacto:
+      type: object
+      required: [id, filename, size_bytes, sha256]
+      properties:
+        id: { type: string, format: uuid }
+        filename: { type: string }
+        size_bytes: { type: integer }
+        sha256: { type: string }
+
+    UltimaVersion:
+      type: object
+      required: [latest_version, update_available, force_update, changelog_en, changelog_es, artifact, download_page_url]
+      properties:
+        latest_version: { type: string }
+        update_available: { type: boolean }
+        force_update: { type: boolean }
+        changelog_en: { type: string }
+        changelog_es: { type: string }
+        artifact: { $ref: '#/components/schemas/Artefacto' }
+        download_page_url: { type: string, format: uri }
+
+    Release:
+      type: object
+      required: [version, channel, changelog_en, changelog_es, published_at]
+      properties:
+        version: { type: string }
+        channel: { type: string, enum: [stable, beta] }
+        changelog_en: { type: string }
+        changelog_es: { type: string }
+        published_at: { type: string, format: date-time }
+
+    Changelog:
+      type: object
+      required: [slug, releases]
+      properties:
+        slug: { type: string }
+        releases:
+          type: array
+          items: { $ref: '#/components/schemas/Release' }
+
+    NuevaRelease:
+      type: object
+      required: [plugin, version, changelog_en, changelog_es, format, filename, artifact_base64]
+      properties:
+        plugin: { type: string }
+        version: { type: string }
+        channel: { type: string, enum: [stable, beta] }
+        changelog_en: { type: string }
+        changelog_es: { type: string }
+        min_supported: { type: [string, 'null'] }
+        os_arch: { type: [string, 'null'] }
+        format: { type: string, enum: [installer_exe, suite_exe, vst3_zip] }
+        filename: { type: string }
+        force: { type: boolean }
+        artifact_base64: { type: string }
+
+    ReleaseCreada:
+      type: object
+      required: [release_id, artifact_id, sha256, size_bytes, force]
+      properties:
+        release_id: { type: string, format: uuid }
+        artifact_id: { type: string, format: uuid }
+        sha256: { type: string }
+        size_bytes: { type: integer }
+        force: { type: boolean }

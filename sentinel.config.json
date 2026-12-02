@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "mode": "enforce",
+  "project": {
+    "primaryBranch": "main"
+  },
+  "guard": {
+    "directCommands": {
+      "npmScripts": [],
+      "npxTools": [],
+      "cargoSubcommands": [
+        "check",
+        "test",
+        "clippy",
+        "fmt",
+        "bench",
+        "nextest"
+      ],
+      "tools": []
+    }
+  },
+  "analyzers": {
+    "sentinel": {
+      "enabled": true,
+      "profile": "rust",
+      "config": {
+        "includePatterns": [
+          "**/*.rs",
+          "**/*.ts",
+          "**/*.tsx",
+          "**/*.css",
+          "Cargo.toml",
+          "Cargo.lock"
+        ],
+        "excludePatterns": [
+          "**/target/**",
+          "**/node_modules/**",
+          "**/dist/**",
+          "**/glory-rs/**",
+          "**/.git/**",
+          "**/.quality-tools/**",
+          "**/.quality-reports/**",
+          "**/.sentinel/**"
+        ],
+        "runtime": {
+          "minimumVersion": "",
+          "protocolVersion": 0,
+          "lockFile": ""
+        }
+      }
+    }
+  },
+  "directoryExceptions": [],
+  "rules": {},
+  "portableBoundaries": {}
+}

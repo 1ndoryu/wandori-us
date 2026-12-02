@@ -1,0 +1,41 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+
+# Artefactos de calidad y herramientas compartidas
+.runtime/
+.quality-tools/
+node_modules/
+
+# Frontend
+/frontend/node_modules/
+/frontend/dist/
+/frontend/tsconfig.tsbuildinfo
+
+# Environment (secretos: nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Subida de artefactos y logs
+/uploads/
+*.log
+logs/
+
+# Editores y sistema
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Calidad (evidencia local)
+.sentinel/
+.quality-reports/
+.sentinel-report.md
+
+# Config local del portátil (rutas de Windows): nunca viaja
+/.cargo/
