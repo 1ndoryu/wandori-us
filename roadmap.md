@@ -17,10 +17,10 @@
       · depende-de: SF-127
 - [ ] `SF-134` — **`release-plugin.mjs` + instalador Windows por plugin.**
       · depende-de: SF-115, SF-133
-- [ ] `SF-135` — **Prueba real E2E contra staging (FL Studio + Reaper + `pluginval`).**
+- [ ] `SF-135` — **Prueba real E2E contra staging (FL Studio + Reaper + `pluginval`).** La prueba automática `#[ignore]` de `plugin-base/src/licencia/e2e.rs` ya compila; falta correrla contra el staging y hacer a mano las dos DAW.
       · depende-de: SF-134
-- [ ] `SF-141` — **Frontend minimalista EN/ES con la escena 3D.** Páginas `/`, `/login`, `/register`, `/verify`, `/reset-password`, `/auth/plugin`, `/account`, `/downloads`, `/changelog`, `/legal/*`. La landing 3D ya está escrita en `frontend/src/`; faltan las páginas de cuenta y los enlaces con el cliente generado.
-      · depende-de: SF-127
+- [ ] `SF-145` — **Conmutador EN/ES en el frontend.** Las páginas van solo en inglés; el correo y el changelog ya traen los dos idiomas. Cerrado `SF-141` (router y páginas reales, ver `Agente/completados/tareas-2026-12-02.md`).
+      · depende-de: SF-141
 
 ## Bloqueos
 
