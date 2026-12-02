@@ -7,6 +7,8 @@ interface CampoFormularioProps {
   ayuda?: string;
   autoComplete?: string;
   requerido?: boolean;
+  /** `name` del `<input>`: el gestor de contraseñas empareja «nueva» y «repetida» por este nombre. */
+  nombre?: string;
 }
 
 /** Campo de formulario de las páginas de cuenta. Mismo marcado que `.campo` de la landing. */
@@ -19,11 +21,13 @@ export function CampoFormulario({
   ayuda,
   autoComplete,
   requerido = true,
+  nombre,
 }: CampoFormularioProps) {
   return (
     <label className="campo">
       {etiqueta}
       <input
+        name={nombre ?? tipo}
         type={tipo}
         required={requerido}
         minLength={minimo}

@@ -69,7 +69,7 @@ export function Registrar({ ruta }: { ruta: Ruta }) {
           ayuda="At least 8 characters."
         />
         <CampoFormulario
-          etiqueta="Repeat password"
+          nombre="confirm-password" etiqueta="Repeat password"
           tipo="password"
           autoComplete="new-password"
           valor={repetida}

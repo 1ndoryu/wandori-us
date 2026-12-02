@@ -105,7 +105,7 @@ function NuevaClave({ token }: { token: string }) {
     <MarcoPagina titulo="Choose a new password">
       <form className="tarjeta" onSubmit={enviar}>
         <CampoFormulario
-          etiqueta="New password"
+          nombre="new-password" etiqueta="New password"
           tipo="password"
           autoComplete="new-password"
           valor={password}
@@ -114,7 +114,7 @@ function NuevaClave({ token }: { token: string }) {
           ayuda="At least 8 characters."
         />
         <CampoFormulario
-          etiqueta="Repeat password"
+          nombre="confirm-password" etiqueta="Repeat password"
           tipo="password"
           autoComplete="new-password"
           valor={repetida}
