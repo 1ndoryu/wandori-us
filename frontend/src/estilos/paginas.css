@@ -100,9 +100,11 @@
   color: var(--muted);
 }
 
+/* Los enlaces acompañan a una `.tarjeta` centrada: sin centrar, arrancan en el margen del cuerpo. */
 .enlaces-pagina {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 20px;
   margin-top: 18px;
   font-size: var(--text-xs);
@@ -346,17 +348,41 @@ code {
 }
 
 @media (max-width: 600px) {
+  /* En móvil la barra queda en una fila (marca + hamburguesa): ver el bloque de `landing.css`.
+     Aquí solo se ajusta lo propio de las páginas interiores. Los enlaces se ocultan con más
+     especificidad que `.pagina a.nav__login` (esta hoja va después y ganaría el empate). */
+  .pagina .nav .nav__link,
+  .pagina .nav a.nav__login,
+  .pagina .nav .nav__usuario {
+    display: none;
+  }
+  /* El `<a>` del conmutador ya es `.nav__link`: se le da su hueco propio en el panel. */
+  .pagina .nav .nav__panel .nav__idioma {
+    display: inline-flex;
+  }
   .pagina__cuerpo {
     padding: 36px 16px 56px;
   }
-  .pagina .nav {
-    height: auto;
-    min-height: 60px;
-    padding: 10px 16px;
+  /* Los enlaces del pie pasan a dos filas centradas: cinco rótulos no caben en 375 px. */
+  .pagina__pie {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 18px 16px;
+  }
+  .pagina__pie-links {
+    flex-wrap: wrap;
+    gap: 8px 16px;
   }
   .acciones .btn-primario {
     width: 100%;
     min-width: 0;
+  }
+  .acciones {
+    align-items: stretch;
+  }
+  .acciones .btn-secundario {
+    flex: 1 1 auto;
   }
 }
 
@@ -446,4 +472,17 @@ code {
 .portada__precio:hover,
 .portada__precio:focus-visible {
   color: var(--ink);
+}
+
+/* Con la barra en dos filas (ver `landing.css`) la ficha tiene 82 px de barra delante: sin esto
+   la tapaba. Va aquí porque su regla base vive en esta hoja y una de `landing.css` perdería. */
+@media (max-width: 600px) {
+  .portada__precio {
+    top: 66px;
+  }
+  /* La ficha de precio es fija y el panel del menú baja desde la barra: se cruzarían. Mientras el
+     menú está abierto sobra, porque el precio ya está como primer enlace del panel. */
+  body:has(.nav__panel[data-abierto='true']) .portada__precio {
+    display: none;
+  }
 }
