@@ -225,8 +225,20 @@
 .acciones {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   margin-top: 14px;
+}
+
+/* Un enlace-botón dentro de una fila de acciones no lleva el margen de «va solo bajo el formulario»:
+   ese margen lo bajaba 16 px y el secundario parecía flotar más alto. */
+.acciones .btn-enlace {
+  margin-top: 0;
+}
+
+/* Mismo alto que el primario (38 px): dos botones en la misma fila no se ven de dos tamaños. */
+.acciones .btn-secundario {
+  height: 38px;
 }
 
 .acciones .btn-primario {
