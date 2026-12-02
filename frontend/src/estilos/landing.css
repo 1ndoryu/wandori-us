@@ -420,9 +420,130 @@ a.nav__login {
   text-align: center;
 }
 
+/* Hamburguesa del móvil: oculta en escritorio, donde la barra entera cabe. */
+.nav__hamburguesa {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-none);
+  background: var(--btn-glass);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.nav__hamburguesa-barras,
+.nav__hamburguesa-barras::before,
+.nav__hamburguesa-barras::after {
+  display: block;
+  width: 18px;
+  height: 1px;
+  background: var(--ink);
+}
+
+.nav__hamburguesa-barras::before,
+.nav__hamburguesa-barras::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+
+/* Tres barras: la del centro es la propia; las otras dos se separan 6 px a cada lado. */
+.nav__hamburguesa-barras {
+  position: relative;
+}
+
+.nav__hamburguesa-barras::before {
+  top: -6px;
+}
+
+.nav__hamburguesa-barras::after {
+  top: 6px;
+}
+
+.nav__panel {
+  display: none;
+}
+
 @media (max-width: 600px) {
+  /* Una fila: marca a la izquierda, hamburguesa a la derecha; los enlaces viven en el panel. */
   .nav {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    height: 52px;
+    min-height: 0;
     padding: 0 16px;
+    gap: 0;
+  }
+  /* Los grupos se quedan sin ancho propio: todo lo que no cabe se va al panel (cuenta y entrada
+     incluidos) y la hamburguesa, que es la última hija, se pega a la derecha. */
+  .nav > .nav__izq,
+  .nav > .nav__der {
+    flex-wrap: nowrap;
+    gap: 0;
+    width: auto;
+    min-width: 0;
+  }
+  .nav > .nav__izq > .nav__link,
+  .nav > .nav__der > * {
+    display: none;
+  }
+  .logo {
+    font-size: var(--text-md);
+    letter-spacing: 0.16em;
+    gap: 8px;
+  }
+  .nav > .nav__hamburguesa {
+    display: inline-flex;
+  }
+  /* Panel desplegable bajo la barra: columnas de 44 px, una zona pulsable por enlace. */
+  .nav > .nav__panel[data-abierto='true'] {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 8px 16px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    box-shadow: var(--sombra);
+  }
+  .nav__panel-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border: 0;
+    border-bottom: 1px solid var(--hair);
+    background: transparent;
+    padding: 0;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .nav__panel-pie {
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+    gap: 4px;
+  }
+  .nav__panel-pie .nav__idioma {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-width: 44px;
+  }
+  .nav__panel-link--destacado {
+    border-bottom: 0;
   }
   .dock__centro {
     min-width: 140px;
