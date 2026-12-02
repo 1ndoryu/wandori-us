@@ -21,5 +21,13 @@
   --text-lg: 13px;
   --text-xl: 18px;
   --text-price: 32px;
+  --text-2xl: 22px;
   --radius-none: 0px;
+  /* Páginas interiores: el rojo y el verde solo se usan para estado, nunca como decoración. */
+  --error: #a11d1d;
+  --error-fondo: #fdf4f4;
+  --ok: #1d6b3a;
+  --ok-fondo: #f2f8f3;
+  --ancho-pagina: 720px;
+  --sombra: 0 2px 24px rgba(26, 26, 29, 0.08);
 }
