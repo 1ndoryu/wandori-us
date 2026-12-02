@@ -6,7 +6,6 @@
 
 ## Siguiente bloque
 
-- [ ] `SF-146` — **Pulso y Separador ocultos hasta que estén listos.** Fuera del catálogo público (`status = 'hidden'` en la base y en la portada 3D) sin borrar nada; volver a publicarlos con su release. También: texto de «Entrar» ópticamente centrado en su botón.
 - [ ] `SF-135` — **Prueba real E2E contra staging (FL Studio + Reaper + `pluginval`).** La prueba automática `#[ignore]` de `plugin-base/src/licencia/e2e.rs` ya pasó contra el staging (2026-12-02); falta el recorrido a mano en las dos DAW y `pluginval`. Depende solo de la usuaria: el resto del bloque 1.3 está cerrado y `SF-141` también.
 
 ## Bloqueos
