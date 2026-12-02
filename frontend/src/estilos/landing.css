@@ -132,12 +132,16 @@ a.nav__usuario {
 a.nav__login {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   text-decoration: none;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 7px 16px;
+  /* Departure Mono solo tiene mayúsculas: su tinta ocupa los 8 primeros px de los 11 del em y el
+     resto es hueco bajo la línea base. Con la caja centrada, la letra se ve subida; se compensa
+     bajando 1 px la tinta (8px arriba, 6px abajo) sin cambiar la altura total. */
+  padding: 8px 16px 6px;
   border: 1px solid var(--line);
   border-radius: var(--radius-none);
   background: var(--btn-glass);
