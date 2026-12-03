@@ -10,7 +10,7 @@
 
 ## Pendientes
 
-- [ ] `SF-148` — **Migrar los 12 `sqlx::query_as` a `query_as!` con caché offline.** Sentinel marca `sqlx-query-as-sin-macro` en cada archivo que se toca (4 en `catalogo.rs`, heredados de la base). La macro exige BD en compilación y la imagen Docker compila sin ella, así que el criterio de hecho incluye `cargo sqlx prepare` versionado en `.sqlx/` y el build de la imagen en verde.
+- [ ] `SF-149` — **Migrar los 8 `sqlx::query_as` restantes a `query_as!`.** `catalogo.rs` ya lo está y `.sqlx/` se versiona; quedan `auth.rs`, `mod.rs` y `plugin.rs`. Sentinel los marca en cuanto se toque uno de esos archivos. Criterio: `cargo check` offline con `SQLX_OFFLINE=true` en verde tras regenerar la caché en la 89.
 
 ## Bloqueos
 
