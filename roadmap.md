@@ -8,6 +8,10 @@
 
 - [ ] `SF-135` — **Prueba real E2E contra staging (FL Studio + Reaper + `pluginval`).** La prueba automática `#[ignore]` de `plugin-base/src/licencia/e2e.rs` ya pasó contra el staging (2026-12-02); falta el recorrido a mano en las dos DAW y `pluginval`. Depende solo de la usuaria: el resto del bloque 1.3 está cerrado y `SF-141` también.
 
+## Pendientes
+
+- [ ] `SF-148` — **Migrar los 12 `sqlx::query_as` a `query_as!` con caché offline.** Sentinel marca `sqlx-query-as-sin-macro` en cada archivo que se toca (4 en `catalogo.rs`, heredados de la base). La macro exige BD en compilación y la imagen Docker compila sin ella, así que el criterio de hecho incluye `cargo sqlx prepare` versionado en `.sqlx/` y el build de la imagen en verde.
+
 ## Bloqueos
 
 - `SF-142` (credenciales de lanzamiento), `SF-143` (tag `v1.0.0`) y `SF-144` (deploy a producción) son de la usuaria por §3 de `AGENTS.md`: dominio, Stripe live, R2, SMTP y par Ed25519 definitivo.
