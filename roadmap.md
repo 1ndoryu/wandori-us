@@ -13,7 +13,7 @@
 - `SF-142` (credenciales de lanzamiento), `SF-143` (tag `v1.0.0`) y `SF-144` (deploy a producción) son de la usuaria por §3 de `AGENTS.md`: dominio, Stripe live, R2, SMTP y par Ed25519 definitivo.
 - El túnel público `wandorius-dev.wandori.us` no está configurado: publicar es de la usuaria. Mientras tanto el staging responde en `127.0.0.1:3108` por el túnel SSH del taller.
 - **Modo imagen de producción, ya preparado:** `Dockerfile` + `.github/workflows/docker.yml` publican `ghcr.io/1ndoryu/wandori-us:sha-<short>` (ya publicado `sha-5edacf6`, paquete público) y Coolify hace pull (`rust-image-stack`).
-- **`STORAGE_MODE=s3` no sirve todavía:** `src/almacen.rs` devuelve `NOT_IMPLEMENTED`; producción va con `local` sobre `/data/uploads/wandorius/releases`. Implementar el cliente R2 es trabajo aparte, previo a servir instaladores desde más de un host.
+- **R2 listo de código, pendiente de un bucket real:** `STORAGE_MODE=s3` hace PUT y entrega por URL prefirmada de 5 minutos en `src/almacen.rs`; firmas y recorrido HTTP probados contra `botocore` (`SF-147`). Para usarlo en producción falta el bucket y sus claves (`SF-142`).
 - Runbook, envs y rollback: `Agente/documentacion/despliegue/despliegue-produccion-wandori-us-2026-12-03.md`.
 
 ## Planes activos

@@ -57,26 +57,26 @@ Con default: `HOST`, `PORT`, `PUBLIC_BASE_URL`, `STATIC_DIR`, `UPLOADS_DIR`,
 | `ED25519_PRIVATE_KEY_B64` | par definitivo | La pública se publica en `/.well-known/wandorius-keys.json`. |
 | `ADMIN_RELEASE_TOKEN` | 32+ bytes aleatorios | `POST /api/admin/releases`. |
 | `MAIL_MODE` | `smtp` | Vacío o desconocido cae en `log` **en silencio** (no manda correo). Con `smtp` exige `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM`. |
-| `STORAGE_MODE` | `local` | Ver bloqueo abajo. |
+| `STORAGE_MODE` | `s3` (o `local`) | `s3` con bucket R2: PUT al bucket y descarga por URL prefirmada de 5 min. Con `local`, en `/data/uploads/wandorius/releases`. |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID`, `STRIPE_MODE=live` | claves live | `STRIPE_MODE=mock` solo en tests. |
 
 `sync-env push` sin `--only` **no sube** estas claves: la lista blanca del
 template rust no las incluye. Hay que nombrarlas:
 
 ```powershell
-.\coolify-manager.exe sync-env push --name wandorius --only SESSION_SECRET,ED25519_PRIVATE_KEY_B64,ED25519_KEY_ID,ADMIN_RELEASE_TOKEN,MAIL_MODE,SMTP_HOST,SMTP_USER,SMTP_PASS,MAIL_FROM,STORAGE_MODE,PUBLIC_BASE_URL,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PRICE_ID,STRIPE_MODE
+.\coolify-manager.exe sync-env push --name wandorius --only SESSION_SECRET,ED25519_PRIVATE_KEY_B64,ED25519_KEY_ID,ADMIN_RELEASE_TOKEN,MAIL_MODE,SMTP_HOST,SMTP_USER,SMTP_PASS,MAIL_FROM,STORAGE_MODE,S3_BUCKET,S3_ENDPOINT,S3_ACCESS_KEY,S3_SECRET_KEY,S3_REGION,PUBLIC_BASE_URL,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PRICE_ID,STRIPE_MODE
 ```
 (el `.env` con esos valores va por `--env-file`; nunca en el repo ni en el chat.)
 
 ## Bloqueos conocidos antes de publicar
 
-1. **El almacenamiento S3/R2 no está implementado.** `src/almacen.rs` responde
-   `NOT_IMPLEMENTED` al guardar y «descarga directa de S3 no implementada» al
-   servir, así que un bucket R2 no basta. Producción debe ir con
-   `STORAGE_MODE=local` sobre `/data/uploads/wandorius/releases` (el manager ya
-   crea `/data/uploads/<sitio>` con `chmod 777` y lo monta en `/app/uploads`).
-   Con más de una réplica o al migrar de host, los instaladores se pierden: la
-   alternativa es implementar el cliente R2 antes de escalar.
+1. **R2 implementado, sin probar contra el bucket real.** `src/almacen.rs`
+   firma con SigV4 (contrastado contra `botocore`) y hace PUT y URL prefirmada;
+   el recorrido HTTP completo está en `tests/r2_real.rs` contra el verificador
+   de la 89. Falta el bucket y sus claves (`SF-142`). Sin ellas, `local` sobre
+   `/data/uploads/wandorius/releases` (el manager ya crea `/data/uploads/<sitio>`
+   con `chmod 777` y lo monta en `/app/uploads`); con `local`, los instaladores
+   no sobreviven a un cambio de host.
 2. **Pago real sin probar**: sin las claves live de Stripe no se puede verificar
    el checkout; queda para `SF-144`.
 3. **`Cargo.lock` estaba desfasado** (le faltaban las dev-deps `tower` y
