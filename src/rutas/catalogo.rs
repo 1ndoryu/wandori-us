@@ -3,7 +3,7 @@
 // autenticada con `X-Admin-Token`.
 
 use super::{constante_igual, usuario_actual};
-use crate::almacen::Destino;
+use crate::almacen::{Destino, Entrega};
 use crate::error::{cod, Api, Resultado};
 use crate::estado::Estado;
 use axum::body::Bytes;
@@ -130,7 +130,8 @@ pub async fn changelog(State(e): State<Estado>, Path(slug): Path<String>) -> Res
 }
 
 /// `GET /api/downloads/:artifact_id` — exige sesión con correo confirmado; con
-/// almacenamiento local sirve el archivo, con R2 redirige (aún no implementado).
+/// almacenamiento local sirve el archivo, con R2 redirige a una URL prefirmada
+/// de cinco minutos para que el instalador no pase por la 66.
 pub async fn descargar(
     State(e): State<Estado>,
     jar: CookieJar,
@@ -150,10 +151,14 @@ pub async fn descargar(
     .ok_or_else(|| Api::no_encontrado("artefacto desconocido"))?;
 
     let destino = Destino::desde(&e.cfg.storage);
-    let ruta = destino.ruta_local(&clave)?;
-    let datos = tokio::fs::read(&ruta)
-        .await
-        .map_err(|err| Api::interno(format!("no se pudo leer {clave}: {err}")))?;
+    let datos = match destino.entrega(&clave).await? {
+        // Con R2 el archivo no pasa por el servidor: el navegador va directo al
+        // bucket. `303 See Other` conserva el método GET y el destino temporal.
+        Entrega::Redirigir(url) => {
+            return Ok((StatusCode::SEE_OTHER, [(header::LOCATION, url)]).into_response())
+        }
+        Entrega::Bytes(datos) => datos,
+    };
 
     // Nombre en ASCII sin comillas: la cabecera no admite el nombre original si
     // trae acentos o comillas, y ahí es donde se cuela una inyección.

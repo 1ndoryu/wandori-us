@@ -111,7 +111,12 @@ impl Config {
                 endpoint: requerido("S3_ENDPOINT")?,
                 access_key: requerido("S3_ACCESS_KEY")?,
                 secret_key: requerido("S3_SECRET_KEY")?,
-                region: opcional("S3_REGION"),
+                // R2 firma con la región `auto`; un vacío en el `.env` dejaría el
+                // ámbito de la firma sin región y R2 respondería SignatureDoesNotMatch.
+                region: match opcional("S3_REGION").as_str() {
+                    "" => "auto".to_string(),
+                    otra => otra.to_string(),
+                },
             }),
             _ => Storage::Local {
                 dir: opcional("UPLOADS_DIR").trim_end_matches('/').to_string(),

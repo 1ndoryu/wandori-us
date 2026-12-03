@@ -192,3 +192,48 @@ async fn pedir_crudo(b: &Banco, ruta: &str, cuerpo: &[u8]) -> comun::Respuesta {
     ];
     b.crudo(Method::POST, ruta, &cabeceras, cuerpo).await
 }
+
+/// Con `STORAGE_MODE=s3` la descarga no lee el archivo en el servidor: responde
+/// 303 a una URL prefirmada del bucket. Se inserta el artefacto a mano porque la
+/// subida de verdad llamaría a R2, que no está disponible en la prueba.
+#[sqlx::test(migrations = "./migrations")]
+async fn con_r2_la_descarga_redirige_a_una_url_firmada(bd: sqlx::PgPool) {
+    use wandorius::config::{Storage, S3};
+    let cfg = comun::config(&wandorius::correo::Buzon::nuevo());
+    let r2 = S3 {
+        bucket: "wandorius".into(),
+        endpoint: "https://abc123.r2.cloudflarestorage.com".into(),
+        access_key: "AKIAIOSFODNN7EXAMPLE".into(),
+        secret_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY".into(),
+        region: "auto".into(),
+    };
+    let b = Banco::con_config(bd, wandorius::Config { storage: Storage::S3(r2), ..cfg });
+
+    let release: Uuid = sqlx::query_scalar(
+        "INSERT INTO releases (plugin_slug, version, changelog_en, changelog_es) VALUES ('replica', '1.0.0', 'x', 'x') RETURNING id",
+    )
+    .fetch_one(&b.estado.bd)
+    .await
+    .unwrap();
+    let artefacto: Uuid = sqlx::query_scalar(
+        "INSERT INTO release_artifacts (release_id, format, filename, storage_key, size_bytes, sha256)
+         VALUES ($1, 'installer_exe', 'Replica-1.0.0-Setup.exe', 'replica-1.0.0-Setup.exe', 4, 'abc') RETURNING id",
+    )
+    .bind(release)
+    .fetch_one(&b.estado.bd)
+    .await
+    .unwrap();
+
+    let cookie = cuenta_verificada(&b, "r2@example.com").await;
+
+    // Sin sesión sigue siendo 401: el redirect no abre el catálogo.
+    assert_eq!(b.get(&format!("/api/downloads/{artefacto}"), None).await.estado, StatusCode::UNAUTHORIZED);
+
+    let r = b.get(&format!("/api/downloads/{artefacto}"), Some(&cookie)).await;
+    assert_eq!(r.estado, StatusCode::SEE_OTHER);
+    let destino = r.cabeceras.get(header::LOCATION).and_then(|v| v.to_str().ok()).unwrap();
+    assert!(destino.starts_with("https://abc123.r2.cloudflarestorage.com/wandorius/replica-1.0.0-Setup.exe?X-Amz-Algorithm=AWS4-HMAC-SHA256"));
+    assert!(destino.contains("X-Amz-Signature="));
+    // La URL es de vida corta: cinco minutos, no un enlace permanente.
+    assert!(destino.contains("X-Amz-Expires=300"));
+}
