@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.slug, p.name, p.tagline_en, p.tagline_es, p.vst3_class_id, p.status,\n                  r.version AS \"latest_version?\", r.published_at AS \"published_at?\"\n             FROM plugins p\n             LEFT JOIN LATERAL (\n                  SELECT version, published_at FROM releases\n                   WHERE plugin_slug = p.slug AND channel = 'stable'\n                   ORDER BY published_at DESC LIMIT 1\n             ) r ON TRUE\n            WHERE p.status <> 'hidden'\n            ORDER BY p.sort_order, p.slug",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "tagline_en",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "tagline_es",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "vst3_class_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "latest_version?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "published_at?",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "27fbfa4c9742cda5a2cf4ab157f00b74d21de4da694a0001d5dd3f20c0a3c98a"
+}

@@ -39,3 +39,7 @@ desktop.ini
 
 # Config local del portátil (rutas de Windows): nunca viaja
 /.cargo/
+
+# Caché de consultas sqlx: SÍ se versiona (la imagen compila sin base de datos).
+# Solo se excluye el volcado temporal que deja `cargo sqlx prepare`.
+.sqlx/.sqlx-tmp/

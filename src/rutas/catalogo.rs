@@ -29,19 +29,37 @@ pub struct Plugin {
     published_at: Option<DateTime<Utc>>,
 }
 
+/// Filas con nombre para `query_as!`: la macro coteja los nombres de columna
+/// con los campos, y una tupla de tipos no lo permite.
+struct Fichero {
+    storage_key: String,
+    filename: String,
+}
+
+struct Versiones {
+    version: String,
+    channel: String,
+    changelog_en: String,
+    changelog_es: String,
+    published_at: DateTime<Utc>,
+}
+
 /// `GET /api/plugins` — el catálogo con la última versión estable de cada uno.
 pub async fn plugins(State(e): State<Estado>) -> Resultado<Json<Value>> {
-    let lista = sqlx::query_as::<_, Plugin>(
-        "SELECT p.slug, p.name, p.tagline_en, p.tagline_es, p.vst3_class_id, p.status,
-                r.version AS latest_version, r.published_at
-           FROM plugins p
-           LEFT JOIN LATERAL (
-                SELECT version, published_at FROM releases
-                 WHERE plugin_slug = p.slug AND channel = 'stable'
-                 ORDER BY published_at DESC LIMIT 1
-           ) r ON TRUE
-          WHERE p.status <> 'hidden'
-          ORDER BY p.sort_order, p.slug",
+    // `query_as!` valida el SQL en compilación contra `.sqlx/` (caché versionada):
+    // en la imagen Docker no hay base de datos a la que conectarse.
+    let lista = sqlx::query_as!(
+        Plugin,
+        r#"SELECT p.slug, p.name, p.tagline_en, p.tagline_es, p.vst3_class_id, p.status,
+                  r.version AS "latest_version?", r.published_at AS "published_at?"
+             FROM plugins p
+             LEFT JOIN LATERAL (
+                  SELECT version, published_at FROM releases
+                   WHERE plugin_slug = p.slug AND channel = 'stable'
+                   ORDER BY published_at DESC LIMIT 1
+             ) r ON TRUE
+            WHERE p.status <> 'hidden'
+            ORDER BY p.sort_order, p.slug"#,
     )
     .fetch_all(&e.bd)
     .await?;
@@ -55,24 +73,40 @@ pub struct Ultima {
     version: Option<String>,
 }
 
+/// Fila de `GET /api/releases/latest`. Es un struct y no una tupla de nueve
+/// tipos porque `query_as!` coteja los nombres de columna con los campos.
+struct FilaUltima {
+    version: String,
+    changelog_en: String,
+    changelog_es: String,
+    channel: String,
+    min_supported: Option<String>,
+    id: Uuid,
+    filename: String,
+    size_bytes: i64,
+    sha256: String,
+}
+
 /// `GET /api/releases/latest` — lo consulta el updater del plugin. Público a
 /// propósito: el plugin sin licencia también debe poder avisar de una versión.
 pub async fn ultima(State(e): State<Estado>, Query(q): Query<Ultima>) -> Resultado<Json<Value>> {
-    let fila = sqlx::query_as::<_, (String, String, String, String, Option<String>, Uuid, String, i64, String)>(
-        "SELECT r.version, r.changelog_en, r.changelog_es, r.channel, r.min_supported,
-                a.id, a.filename, a.size_bytes, a.sha256
-           FROM releases r
-           JOIN release_artifacts a ON a.release_id = r.id
-          WHERE r.plugin_slug = $1 AND r.channel = 'stable' AND a.os_arch = $2
-          ORDER BY r.published_at DESC LIMIT 1",
+    let fila = sqlx::query_as!(
+        FilaUltima,
+        r#"SELECT r.version, r.changelog_en, r.changelog_es, r.channel, r.min_supported,
+                  a.id, a.filename, a.size_bytes, a.sha256
+             FROM releases r
+             JOIN release_artifacts a ON a.release_id = r.id
+            WHERE r.plugin_slug = $1 AND r.channel = 'stable' AND a.os_arch = $2
+            ORDER BY r.published_at DESC LIMIT 1"#,
+        &q.plugin,
+        q.os.as_deref().unwrap_or("win-x64"),
     )
-    .bind(&q.plugin)
-    .bind(q.os.as_deref().unwrap_or("win-x64"))
     .fetch_optional(&e.bd)
     .await?
     .ok_or_else(|| Api::no_encontrado("no hay versiones publicadas para ese plugin"))?;
 
-    let (version, changelog_en, changelog_es, _canal, min_supported, artefacto, filename, tamano, sha256) = fila;
+    let FilaUltima { version, changelog_en, changelog_es, channel: _canal, min_supported,
+                     id: artefacto, filename, size_bytes: tamano, sha256 } = fila;
     let actual = q.version.as_deref().unwrap_or_default();
     // `force_update` cuando la instalada es anterior a la mínima soportada; sin
     // `min_supported` nunca se fuerza.
@@ -113,16 +147,17 @@ pub async fn changelog(State(e): State<Estado>, Path(slug): Path<String>) -> Res
     if existe == 0 {
         return Err(Api::no_encontrado("plugin desconocido"));
     }
-    let versiones = sqlx::query_as::<_, (String, String, String, String, DateTime<Utc>)>(
+    let versiones = sqlx::query_as!(
+        Versiones,
         "SELECT version, channel, changelog_en, changelog_es, published_at FROM releases
           WHERE plugin_slug = $1 ORDER BY published_at DESC",
+        &slug,
     )
-    .bind(&slug)
     .fetch_all(&e.bd)
     .await?;
     let versiones: Vec<Value> = versiones
         .into_iter()
-        .map(|(version, canal, en, es, fecha)| {
+        .map(|Versiones { version, channel: canal, changelog_en: en, changelog_es: es, published_at: fecha }| {
             json!({ "version": version, "channel": canal, "changelog_en": en, "changelog_es": es, "published_at": fecha })
         })
         .collect();
@@ -142,13 +177,15 @@ pub async fn descargar(
         return Err(Api::prohibido(cod::EMAIL_NOT_VERIFIED, "confirma tu correo para descargar"));
     }
 
-    let (clave, archivo) = sqlx::query_as::<_, (String, String)>(
+    let fichero = sqlx::query_as!(
+        Fichero,
         "SELECT storage_key, filename FROM release_artifacts WHERE id = $1",
+        artefacto,
     )
-    .bind(artefacto)
     .fetch_optional(&e.bd)
     .await?
     .ok_or_else(|| Api::no_encontrado("artefacto desconocido"))?;
+    let (clave, archivo) = (fichero.storage_key, fichero.filename);
 
     let destino = Destino::desde(&e.cfg.storage);
     let datos = match destino.entrega(&clave).await? {

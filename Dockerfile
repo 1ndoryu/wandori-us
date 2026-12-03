@@ -29,6 +29,11 @@ FROM rust:1.99-bookworm AS back
 WORKDIR /build
 # Sin `pkg-config`/`libssl-dev`: todo el TLS es rustls y Cargo.lock no tiene openssl.
 COPY Cargo.toml Cargo.lock ./
+COPY .sqlx/ .sqlx/
+# Las consultas usan `query_as!`, que valida el SQL al compilar contra una base de
+# datos. En la imagen no hay ninguna: se compila con la caché `.sqlx/` versionada
+# (`cargo sqlx prepare`, regenerada desde la 89 cuando cambia una consulta).
+ENV SQLX_OFFLINE=true
 # Precompilar dependencias con un main vacío acelera los rebuilds del código propio.
 RUN mkdir -p src \
     && printf 'fn main() {}' > src/main.rs \

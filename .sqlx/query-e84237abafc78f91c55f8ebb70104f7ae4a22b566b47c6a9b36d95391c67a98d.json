@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.version, r.changelog_en, r.changelog_es, r.channel, r.min_supported,\n                  a.id, a.filename, a.size_bytes, a.sha256\n             FROM releases r\n             JOIN release_artifacts a ON a.release_id = r.id\n            WHERE r.plugin_slug = $1 AND r.channel = 'stable' AND a.os_arch = $2\n            ORDER BY r.published_at DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "version",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "changelog_en",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "changelog_es",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "channel",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "min_supported",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "filename",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "size_bytes",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 8,
+        "name": "sha256",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e84237abafc78f91c55f8ebb70104f7ae4a22b566b47c6a9b36d95391c67a98d"
+}
