@@ -27,9 +27,15 @@ toca el manager: el camino por imagen ya existe (`new --image`,
 Validación ya hecha en la 89: `cargo build --release --locked --bin wandorius`
 en verde y `docker build` de la imagen completa (etapas de Node y Rust).
 
-**Requisito abierto:** el paquete de GHCR debe quedar **público** (Settings →
-Packages) para que la 66 haga `pull` sin login; si se deja privado, hay que
+**Publicado el 2026-12-03:** push a `main` (`5edacf6`) → workflow `docker` en
+verde (2m07s) → `ghcr.io/1ndoryu/wandori-us:sha-5edacf6`, y el paquete de GHCR
+(`wandori-us`) quedó **público** (comprobado con la API), así que la 66 lo
+descarga sin login. Si algún día se hiciera privado, haría falta
 `registry-login` del manager en la VPS.
+
+En el ensayo, `docker run --rm` sin entorno falla con «falta la variable de
+entorno SESSION_SECRET»: es el contrato de `src/config.rs`, no un defecto de la
+imagen.
 
 ## Entorno (contrato de `src/config.rs`)
 
@@ -81,11 +87,11 @@ template rust no las incluye. Hay que nombrarlas:
 ## Runbook (cuando la usuaria autorice `SF-144`)
 
 1. **Credenciales** (`SF-142`): `.env` de producción con las claves de arriba.
-2. **Imagen**: push a `main` → GitHub Actions → tag `sha-xxxxxxx`; hacer el
-   paquete público en GHCR (o `registry-login` del manager en la 66).
+2. **Imagen**: ya publicada, `ghcr.io/1ndoryu/wandori-us:sha-5edacf6`
+   (paquete público). Cada push a `main` que toque código publica un tag nuevo.
 3. **Sitio** (una vez):
    ```powershell
-   .\coolify-manager.exe new --name wandorius --domain https://wandori.us --template rust --image ghcr.io/1ndoryu/wandori-us:sha-xxxxxxx --repo-url https://github.com/1ndoryu/wandori-us.git --app-bin wandorius --frontend-dir frontend --skip-theme
+   .\coolify-manager.exe new --name wandorius --domain https://wandori.us --template rust --image ghcr.io/1ndoryu/wandori-us:sha-5edacf6 --repo-url https://github.com/1ndoryu/wandori-us.git --app-bin wandorius --frontend-dir frontend --skip-theme
    ```
    `new` guarda `repoLocal: null` y no hace deploy: el flujo sigue con
    `deploy-service`, que sube el compose y arranca.
