@@ -28,7 +28,7 @@ Validación ya hecha en la 89: `cargo build --release --locked --bin wandorius`
 en verde y `docker build` de la imagen completa (etapas de Node y Rust).
 
 **Publicado el 2026-12-03:** push a `main` (`5edacf6`) → workflow `docker` en
-verde (2m07s) → `ghcr.io/1ndoryu/wandori-us:sha-5edacf6`, y el paquete de GHCR
+verde (2m07s) → `ghcr.io/1ndoryu/wandori-us:sha-c8291c8`, y el paquete de GHCR
 (`wandori-us`) quedó **público** (comprobado con la API), así que la 66 lo
 descarga sin login. Si algún día se hiciera privado, haría falta
 `registry-login` del manager en la VPS.
@@ -84,14 +84,14 @@ template rust no las incluye. Hay que nombrarlas:
    2026-12-03 con `cargo metadata` de la 89; la etapa Rust del Dockerfile usa
    `--locked` y ya compila.
 
-## Runbook (cuando la usuaria autorice `SF-144`)
+## Runbook (ejecutado el 2026-12-03; resultado en `Agente/completados/tareas-2026-12-03.md`)
 
-1. **Credenciales** (`SF-142`): `.env` de producción con las claves de arriba.
-2. **Imagen**: ya publicada, `ghcr.io/1ndoryu/wandori-us:sha-5edacf6`
+1. **Credenciales** (`SF-142`): `.env` de producción con las claves de arriba. El del 2026-12-03 vive en `C:/tmp/wandorius-prod/.env`, fuera del repo y de Mutagen; `MAIL_MODE=smtp` con Brevo y remitente `noreply@nakomi.studio` mientras `wandori.us` no esté verificado (`SF-150`).
+2. **Imagen**: ya publicada, `ghcr.io/1ndoryu/wandori-us:sha-c8291c8`
    (paquete público). Cada push a `main` que toque código publica un tag nuevo.
 3. **Sitio** (una vez):
    ```powershell
-   .\coolify-manager.exe new --name wandorius --domain https://wandori.us --template rust --image ghcr.io/1ndoryu/wandori-us:sha-5edacf6 --repo-url https://github.com/1ndoryu/wandori-us.git --app-bin wandorius --frontend-dir frontend --skip-theme
+   .\coolify-manager.exe new --name wandorius --domain https://wandori.us --template rust --image ghcr.io/1ndoryu/wandori-us:sha-c8291c8 --repo-url https://github.com/1ndoryu/wandori-us.git --app-bin wandorius --frontend-dir frontend --skip-theme
    ```
    `new` guarda `repoLocal: null` y no hace deploy: el flujo sigue con
    `deploy-service`, que sube el compose y arranca.
