@@ -1,0 +1,18 @@
+# Contexto de build de la imagen de producción (Dockerfile). Fuera lo que no
+# compila ni se sirve: el .env y sus variantes jamás entran en una imagen.
+.git
+.env
+.env.*
+!.env.example
+target
+node_modules
+frontend/node_modules
+frontend/dist
+glory-rs
+uploads
+logs
+Agente
+.cargo
+.quality-tools
+.sentinel
+*.log

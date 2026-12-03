@@ -1,0 +1,54 @@
+# Wandorius: build de la imagen fuera de la VPS 66 + push a GHCR.
+#
+# Por qué: compilar en la VPS productiva reinició dockerd el 2026-09-20 (11
+# sitios caídos). Aquí solo build+push por tag fijo; Coolify hace pull.
+# Tag canónico `sha-<short>`; `:latest` prohibido (el manager lo rechaza).
+# La imagen es pública para que el pull no exija registry-login en la VPS.
+name: docker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "migrations/**"
+      - "frontend/src/**"
+      - "frontend/package.json"
+      - "frontend/package-lock.json"
+      - "frontend/index.html"
+      - "frontend/vite.config.ts"
+      - "frontend/tsconfig.json"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".github/workflows/docker.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag fijo desde el SHA
+        id: tag
+        run: echo "tag=sha-$(echo '${{ github.sha }}' | cut -c1-7)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/1ndoryu/wandori-us:${{ steps.tag.outputs.tag }}
