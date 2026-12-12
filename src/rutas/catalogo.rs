@@ -123,7 +123,8 @@ pub async fn ultima(State(e): State<Estado>, Query(q): Query<Ultima>) -> Resulta
         "changelog_en": changelog_en,
         "changelog_es": changelog_es,
         "artifact": { "id": artefacto, "filename": filename, "size_bytes": tamano, "sha256": sha256 },
-        "download_page_url": format!("{}/account", e.cfg.public_base_url),
+        // A la página de descargas y no a la cuenta: allí está el instalador de la versión nueva.
+        "download_page_url": format!("{}/downloads?plugin={}", e.cfg.public_base_url, q.plugin),
     })))
 }
 

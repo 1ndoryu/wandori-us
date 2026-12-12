@@ -214,8 +214,10 @@ pub async fn renovar(State(e): State<Estado>, Json(cuerpo): Json<Renovacion>) ->
     if licencia.estado == licencia::Estado::SinLicencia {
         return Err(sin_licencia());
     }
-    let (_, lease) = emitir(&e, usuario, machine, &nombre, &os, &mut licencia).await?;
-    Ok(Json(json!({ "lease": lease })))
+    // [por que se devuelve el token] `emitir` ya rotó el hash en la base: si el cliente se queda con el
+    // viejo, la primera renovación va y la segunda falla siempre con 401 DEVICE_UNKNOWN (12CA-12).
+    let (refresh_token, lease) = emitir(&e, usuario, machine, &nombre, &os, &mut licencia).await?;
+    Ok(Json(json!({ "refresh_token": refresh_token, "lease": lease })))
 }
 
 /// Crea o refresca la fila del dispositivo con un `refresh_token` nuevo y firma

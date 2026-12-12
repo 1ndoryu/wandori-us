@@ -10,6 +10,11 @@
 
 ## Pendientes
 
+- [ ] `12CA-12b` — **Test de integración de dos renovaciones.** En `tests/licencias.rs`: activar, renovar, guardar el `refresh_token` nuevo que devuelve el servidor y renovar otra vez. Hecho cuando la segunda renovación no da `401 DEVICE_UNKNOWN` contra una base real.
+- [ ] `12CA-10` — **Ingesta y consulta de reportes de error.** Migración `0004_error_reports.sql` (`error_reports` con `fingerprint`, `kind`, `status` y `context` JSONB), `POST /api/reports` público con tope de 64 KiB y saneado, `GET/PATCH /api/admin/reports` con `X-Admin-Token`, vista `/admin/reports`, `openapi` y cliente Orval regenerados. Hecho cuando un reporte enviado por el plugin se lee desde la web.
+- [ ] `12CA-13` — **Pruebas de trial y suscripción por admin.** `POST /api/admin/test-license` con `X-Admin-Token` y allowlist `TEST_LICENSE_EMAILS`: `reset_trial`, `set_subscription` y `revoke_devices`; más `scripts/prueba-licencia.mjs`. Hecho cuando alternar trial vencido, suscripción activa y revocada se hace en segundos.
+- [ ] `12CA-14` — **Stripe correcto y E2E.** `current_period_end` con respaldo en `items.data[0]`, `invoice.paid` actualizando el periodo, y recorrido real en Test Mode (checkout, webhooks, portal, cancelación y `past_due`). Hecho con la prueba de extremo a extremo y las credenciales live son de la usuaria.
+- [ ] `12CA-17` — **Prueba E2E de actualización real.** Subir `0.1.1`, ver el aviso, descargar con cuenta verificada, instalar en `C:\Program Files\Common Files\VST3` y comprobar que FL Studio carga la versión nueva. Hecho con el recorrido completo anotado.
 - [ ] `SF-150` — **Verificar `wandori.us` en el proveedor de correo y fijar el remitente del dominio.** Hoy Brevo manda como `noreply@nakomi.studio` porque Resend rechaza `wandori.us` con 550. Criterio: un alta en producción llega a un buzón real con `From: Wandorius <noreply@wandori.us>`.
 - [ ] `SF-149` — **Migrar los 8 `sqlx::query_as` restantes a `query_as!`.** `catalogo.rs` ya lo está y `.sqlx/` se versiona; quedan `auth.rs`, `mod.rs` y `plugin.rs`. Sentinel los marca en cuanto se toque uno de esos archivos. Criterio: `cargo check` offline con `SQLX_OFFLINE=true` en verde tras regenerar la caché en la 89.
 
@@ -24,4 +29,5 @@
 
 ## Planes activos
 
+- `../Agente/planes/plan-vst-estabilidad-rendimiento-telemetria-2026-12-12.md` — fase 3 y 4: `12CA-12` (servidor) y el enlace de descargas de `12CA-16` cerrados el 2026-12-12 (evidencia en `Agente/completados/tareas-2026-12-12.md`); abiertos `12CA-10`, `12CA-12b`, `12CA-13`, `12CA-14` y `12CA-17`.
 - `Agente/planes/plan-wandori-us-2026-12-01.md` — plan maestro de Wandorius, Fase 1 (bloques 1.1 a 1.4). Bloques 1.1 y 1.2 cerrados (evidencia en `Agente/completados/tareas-2026-12-01.md` y en los `Agente/completados/` de cada proyecto de plugin); bloques 1.3 y 1.4 (salvo lo reservado a la usuaria) cerrados; queda `SF-135`.
