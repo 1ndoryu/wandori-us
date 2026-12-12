@@ -6,6 +6,7 @@ pub mod auth;
 pub mod billing;
 pub mod catalogo;
 pub mod plugin;
+pub mod reportes;
 
 use crate::error::{Api, Resultado};
 use crate::estado::Estado;
@@ -62,6 +63,11 @@ pub fn router(estado: Estado) -> Router {
         // Catálogo y descargas
         .route("/api/plugins", get(catalogo::plugins))
         .route("/api/releases/latest", get(catalogo::ultima))
+        // Reportes de error de los plugins (12CA-10): cuerpo pequeño y sin sesión.
+        .route(
+            "/api/reports",
+            post(reportes::recibir).layer(DefaultBodyLimit::max(8 * 1024)),
+        )
         .route("/api/plugins/:slug/changelog", get(catalogo::changelog))
         .route("/api/downloads/:artifact_id", get(catalogo::descargar))
         .route(
