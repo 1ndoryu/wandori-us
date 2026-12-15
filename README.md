@@ -14,7 +14,7 @@ Bloque 1.2 cerrado: backend completo de §3.2 (cuentas, licencias Ed25519, Strip
 - `src/sesion.rs`, `src/limite.rs`, `src/correo.rs`, `src/stripe.rs`, `src/almacen.rs` — sesión con cookie HMAC, límite por IP, correo (`log`/SMTP), Stripe y almacenamiento de artefactos (local/S3).
 - `migrations/` — esquema inicial y catálogo de plugins.
 - `openapi/openapi.yaml` — contrato del que se genera el cliente TypeScript.
-- `scripts/codegen.mjs` — Orval en la 89: genera `frontend/src/api/generated/` y refresca el lock (`--lock`).
+- `scripts/codegen.mjs` — Orval en el taller: genera `frontend/src/api/generated/` y refresca el lock (`--lock`).
 - `tests/` — integración sobre el router montado en memoria, con una base por prueba (`#[sqlx::test]`).
 - `frontend/` — React + TypeScript (Vite); el cliente HTTP vive en `frontend/src/api/`.
 - `glory-rs/` — submódulo `https://github.com/1ndoryu/glory-rs-framework.git` (rama `main`).
@@ -25,7 +25,7 @@ Bloque 1.2 cerrado: backend completo de §3.2 (cuentas, licencias Ed25519, Strip
 2. Crear la base PostgreSQL: las migraciones se aplican al arrancar (y `#[sqlx::test]` crea una base efímera por prueba).
 3. Arrancar el servicio con `HOST`/`PORT` configurados; `GET /api/health` devuelve `{"status":"ok","db":"ok"}` o `503` si la BD no responde.
 
-Según `AGENTS.md`, compilación, tests y análisis se ejecutan en la VPS 89, nunca en el portátil. La ficha de taller, el alta en workspace-manager y el túnel de staging se registran aparte (`SF-121`).
+Según `AGENTS.md`, compilación, tests y análisis se ejecutan en el taller, nunca en el portátil. La ficha de taller, el alta en workspace-manager y el túnel de staging se registran aparte (`SF-121`).
 
 ## Contratos
 
