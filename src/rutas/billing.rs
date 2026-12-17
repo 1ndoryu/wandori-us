@@ -5,6 +5,7 @@
 use super::usuario_actual;
 use crate::error::{cod, Api, Resultado};
 use crate::estado::Estado;
+use crate::repo;
 use axum::body::Bytes;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
@@ -46,15 +47,7 @@ pub async fn checkout(
         None => {
             let nuevo = e.cfg.stripe.crear_cliente(&e.http, &usuario.email).await?;
             // `incomplete` hasta que el webhook confirme el pago: no da licencia.
-            sqlx::query(
-                "INSERT INTO subscriptions (user_id, stripe_customer_id, status)
-                 VALUES ($1, $2, 'incomplete')
-                 ON CONFLICT (user_id) DO UPDATE SET stripe_customer_id = EXCLUDED.stripe_customer_id",
-            )
-            .bind(usuario.id)
-            .bind(&nuevo)
-            .execute(&e.bd)
-            .await?;
+            repo::crear_suscripcion_incompleta(&e.bd, usuario.id, &nuevo).await?;
             nuevo
         }
     };
@@ -118,15 +111,7 @@ pub async fn webhook(
     // se aplicó. Si el UPDATE falla, no se duerme en `stripe_events` y el
     // reintento de Stripe lo vuelve a procesar en vez de perderlo.
     let mut tx = e.bd.begin().await?;
-    let nuevo = sqlx::query(
-        "INSERT INTO stripe_events (stripe_event_id, event_type) VALUES ($1, $2)
-         ON CONFLICT (stripe_event_id) DO NOTHING",
-    )
-    .bind(id)
-    .bind(tipo)
-    .execute(&mut *tx)
-    .await?
-    .rows_affected();
+    let nuevo = repo::registrar_evento_stripe(&mut tx, id, tipo).await?;
     if nuevo == 0 {
         // Transacción de solo lectura hasta aquí: se deshace y se responde 200.
         drop(tx);
@@ -149,14 +134,7 @@ async fn aplicar(
         "checkout.session.completed" => {
             if let Some(cliente) = objeto["customer"].as_str() {
                 let suscripcion = objeto["subscription"].as_str();
-                sqlx::query(
-                    "UPDATE subscriptions SET stripe_subscription_id = $2, updated_at = NOW()
-                     WHERE stripe_customer_id = $1",
-                )
-                .bind(cliente)
-                .bind(suscripcion)
-                .execute(&mut **tx)
-                .await?;
+                repo::vincular_suscripcion(tx, cliente, suscripcion).await?;
             }
         }
         "customer.subscription.created" | "customer.subscription.updated" | "customer.subscription.deleted" => {
@@ -164,33 +142,11 @@ async fn aplicar(
             if cliente.is_empty() {
                 return Ok(());
             }
-            let estado = if tipo.ends_with("deleted") {
-                "canceled"
-            } else {
-                // Cualquier estado desconocido se trata como `past_due`, que no
-                // concede licencia: fallar hacia «sin acceso», nunca al revés.
-                match objeto["status"].as_str() {
-                    Some(s @ ("incomplete" | "active" | "past_due" | "canceled" | "unpaid")) => s,
-                    _ => "past_due",
-                }
-            };
+            let estado = estado_suscripcion(tipo, objeto);
             let fin: Option<DateTime<Utc>> =
                 objeto["current_period_end"].as_i64().and_then(|s| DateTime::from_timestamp(s, 0));
             let cancela = objeto["cancel_at_period_end"].as_bool().unwrap_or(false);
-            sqlx::query(
-                "UPDATE subscriptions
-                    SET status = $2, current_period_end = $3, cancel_at_period_end = $4,
-                        stripe_subscription_id = COALESCE($5, stripe_subscription_id),
-                        updated_at = NOW()
-                  WHERE stripe_customer_id = $1",
-            )
-            .bind(cliente)
-            .bind(estado)
-            .bind(fin)
-            .bind(cancela)
-            .bind(objeto["id"].as_str())
-            .execute(&mut **tx)
-            .await?;
+            repo::actualizar_suscripcion_stripe(tx, cliente, estado, fin, cancela, objeto["id"].as_str()).await?;
         }
         "invoice.payment_failed" => cambiar_estado(tx, objeto, "past_due").await?,
         // Un cobro correcto reactiva la cuenta aunque el `subscription.updated`
@@ -199,6 +155,22 @@ async fn aplicar(
         _ => tracing::debug!("webhook {tipo}: sin acción"),
     }
     Ok(())
+}
+
+/// Cualquier estado desconocido se trata como `past_due`, que no concede
+/// licencia: fallar hacia «sin acceso», nunca al revés.
+fn estado_suscripcion(tipo: &str, objeto: &Value) -> &'static str {
+    if tipo.ends_with("deleted") {
+        return "canceled";
+    }
+    match objeto["status"].as_str() {
+        Some("incomplete") => "incomplete",
+        Some("active") => "active",
+        Some("past_due") => "past_due",
+        Some("canceled") => "canceled",
+        Some("unpaid") => "unpaid",
+        _ => "past_due",
+    }
 }
 
 async fn cambiar_estado(
@@ -210,10 +182,6 @@ async fn cambiar_estado(
     if cliente.is_empty() {
         return Ok(());
     }
-    sqlx::query("UPDATE subscriptions SET status = $2, updated_at = NOW() WHERE stripe_customer_id = $1")
-        .bind(cliente)
-        .bind(estado)
-        .execute(&mut **tx)
-        .await?;
+    repo::cambiar_estado_suscripcion(tx, cliente, estado).await?;
     Ok(())
 }

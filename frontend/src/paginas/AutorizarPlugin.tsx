@@ -100,12 +100,46 @@ function leerDatos(ruta: Ruta, porDefecto: string): DatosPlugin | null {
   return { port, state, challenge, machine, device: p.get('device') ?? porDefecto };
 }
 
+type Bloqueo = 'verificar' | 'dispositivos' | 'prueba';
+
+/** Pantallas de bloqueo: cada una dice qué falta y, si aplica, lleva a la cuenta. */
+function PantallaBloqueo({
+  bloqueo,
+  device,
+  email,
+  alGestionar,
+}: {
+  bloqueo: Bloqueo;
+  device: string;
+  email: string;
+  alGestionar: () => void;
+}) {
+  const t = useTextos(TEXTOS);
+  if (bloqueo === 'verificar') {
+    return (
+      <div className="tarjeta">
+        <Aviso tono="error">{t.sinConfirmar}</Aviso>
+        <p className="nota-peq">{t.enlaceEnviado(email)}</p>
+      </div>
+    );
+  }
+  const mensaje = bloqueo === 'dispositivos' ? t.limite : t.pruebaUsada(device);
+  return (
+    <div className="tarjeta">
+      <Aviso tono="error">{mensaje}</Aviso>
+      <button type="button" className="btn-primario" onClick={alGestionar}>
+        {bloqueo === 'dispositivos' ? t.gestionarEquipos : t.suscribirse}
+      </button>
+    </div>
+  );
+}
+
 function Confirmacion({ datos, usuario }: { datos: DatosPlugin; usuario: Usuario }) {
   const idioma = useIdioma();
   const t = useTextos(TEXTOS);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
-  const [bloqueo, setBloqueo] = useState<'verificar' | 'dispositivos' | 'prueba' | null>(null);
+  const [bloqueo, setBloqueo] = useState<Bloqueo | null>(null);
 
   const volverAlPlugin = (codigo: Codigo) => {
     // El callback lo construye esta página, no el backend: el plugin escucha en su propio 127.0.0.1.
@@ -136,34 +170,14 @@ function Confirmacion({ datos, usuario }: { datos: DatosPlugin; usuario: Usuario
     }
   };
 
-  if (bloqueo === 'verificar') {
+  if (bloqueo) {
     return (
-      <div className="tarjeta">
-        <Aviso tono="error">{t.sinConfirmar}</Aviso>
-        <p className="nota-peq">{t.enlaceEnviado(usuario.email)}</p>
-      </div>
-    );
-  }
-
-  if (bloqueo === 'dispositivos') {
-    return (
-      <div className="tarjeta">
-        <Aviso tono="error">{t.limite}</Aviso>
-        <button type="button" className="btn-primario" onClick={() => ir('/account')}>
-          {t.gestionarEquipos}
-        </button>
-      </div>
-    );
-  }
-
-  if (bloqueo === 'prueba') {
-    return (
-      <div className="tarjeta">
-        <Aviso tono="error">{t.pruebaUsada(datos.device)}</Aviso>
-        <button type="button" className="btn-primario" onClick={() => ir('/account')}>
-          {t.suscribirse}
-        </button>
-      </div>
+      <PantallaBloqueo
+        bloqueo={bloqueo}
+        device={datos.device}
+        email={usuario.email}
+        alGestionar={() => ir('/account')}
+      />
     );
   }
 

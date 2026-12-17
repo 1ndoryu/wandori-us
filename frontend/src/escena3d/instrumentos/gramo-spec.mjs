@@ -41,23 +41,32 @@ export function generarOndaDemo(n = 512) {
 export function pintarPlacaGramo(c, estado) {
   c.save();
   c.scale(DPR, DPR);
+  pintarFondoGramo(c);
+  pintarCabeceraGramo(c);
+  pintarZonasGramo(c);
+  pintarCurvasGramo(c, estado);
+  pintarEtiquetasGramo(c, estado);
+  c.restore();
+}
+
+function pintarFondoGramo(c) {
   c.fillStyle = '#ffffff';
   c.fillRect(0, 0, ANCHO, ALTO);
   c.strokeStyle = '#1a1a1d';
   c.lineWidth = 1.6;
   c.strokeRect(1, 1, ANCHO - 2, ALTO - 2);
-
   c.beginPath();
   c.moveTo(0, 26);
   c.lineTo(ANCHO, 26);
   c.stroke();
+}
 
+function pintarCabeceraGramo(c) {
   c.fillStyle = '#1a1a1d';
   c.font = 'bold 11.5px "Departure Mono", monospace';
   c.textBaseline = 'middle';
   c.textAlign = 'left';
   c.fillText('GRAMO  //  WANDORIUS  v0.1.0', 14, 13.5);
-
   [740, 770, 916, 946, 1028, 1074].forEach((sx) => {
     c.beginPath();
     c.moveTo(sx, 0);
@@ -71,14 +80,15 @@ export function pintarPlacaGramo(c, estado) {
   c.fillText('CONFIG', 987, 13.5);
   c.fillText('—', 1051, 13.5);
   c.fillText('×', 1097, 13.5);
-
   c.textAlign = 'left';
   c.font = 'bold 10.5px "Departure Mono", monospace';
   c.fillText('ENDOMORPH_CHORD_120.WAV', 32, 43);
   c.fillText('COMPASES', 346, 43);
   c.textAlign = 'right';
   c.fillText('GRANULAR TEXTURE ENGINE · 16 CELLS', 944, 43);
+}
 
+function pintarZonasGramo(c) {
   [
     { x: 32, w: 246, titulo: 'ENVOLVENTE' },
     { x: 298, w: 246, titulo: 'TIEMPO' },
@@ -95,15 +105,14 @@ export function pintarPlacaGramo(c, estado) {
     c.textAlign = 'left';
     c.fillText(m.titulo, m.x, 281);
   });
-
   c.strokeStyle = '#1a1a1d';
   c.lineWidth = 1.4;
   c.strokeRect(32, 294, 246, 22);
   c.textAlign = 'center';
   c.fillText('<    GAUSS    >', 155, 305.5);
+}
 
-  pintarCurvasGramo(c, estado);
-
+function pintarEtiquetasGramo(c, estado) {
   c.fillStyle = '#1a1a1d';
   c.font = 'bold 10.5px "Departure Mono", monospace';
   c.textAlign = 'left';
@@ -114,18 +123,15 @@ export function pintarPlacaGramo(c, estado) {
   c.fillText(`CELDA ${String(estado.pasoActivo + 1).padStart(2, '0')}/16`, 1088, 297);
   c.textAlign = 'left';
   c.fillText(`REBANADA  ${String(estado.pasoActivo + 1).padStart(2, '0')}/16`, 588, 398);
-
   c.strokeStyle = '#1a1a1d';
   c.lineWidth = 1;
   c.beginPath();
   c.moveTo(32, 418);
   c.lineTo(1088, 418);
   c.stroke();
-
   c.font = 'bold 11px "Departure Mono", monospace';
   c.fillText('VOZ', 32, 540);
   c.fillText('ARTICULACIÓN', 898, 514);
-
   c.textAlign = 'center';
   PERILLAS_GRAMO.forEach((p) => {
     if (p.id === 'tempo') return;
@@ -136,8 +142,6 @@ export function pintarPlacaGramo(c, estado) {
     c.font = '10.5px "Departure Mono", monospace';
     c.fillText(p.fmt(estado.valores[p.id]), p.px, p.py + offsetY + 14);
   });
-
-  c.restore();
 }
 
 function pintarCurvasGramo(c, estado) {

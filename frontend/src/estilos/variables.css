@@ -6,10 +6,8 @@
 
 :root {
   --bg: #ffffff;
-  --paper: #ffffff;
   --ink: #1a1a1d;
   --muted: #5c5c62;
-  --line: #1a1a1d;
   --hair: rgba(26, 26, 29, 0.22);
   --velo: rgba(255, 255, 255, 0.8);
   --panel-glass: rgba(255, 255, 255, 0.88);

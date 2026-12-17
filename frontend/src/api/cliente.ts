@@ -40,6 +40,7 @@ export const peticion = async <T>(url: string, opciones: RequestInit = {}): Prom
     ...opciones,
     credentials: 'include',
     headers: cabeceras,
+    signal: opciones.signal ?? AbortSignal.timeout(15000),
   });
 
   // 204 (logout, revocar equipo) no trae cuerpo: `JSON.parse('')` lanzaría.

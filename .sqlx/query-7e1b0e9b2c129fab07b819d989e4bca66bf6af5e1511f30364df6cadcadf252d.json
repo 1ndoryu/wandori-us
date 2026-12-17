@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO devices (user_id, machine_hash, device_name, os_info, refresh_token_hash)\n         VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (user_id, machine_hash) DO UPDATE\n           SET refresh_token_hash = EXCLUDED.refresh_token_hash,\n               device_name = EXCLUDED.device_name,\n               os_info = EXCLUDED.os_info,\n               last_seen_at = NOW(),\n               revoked_at = NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7e1b0e9b2c129fab07b819d989e4bca66bf6af5e1511f30364df6cadcadf252d"
+}

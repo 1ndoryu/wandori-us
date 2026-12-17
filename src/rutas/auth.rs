@@ -9,6 +9,7 @@ use super::{
 use crate::correo::{enviar, Aviso};
 use crate::error::{cod, Api, Resultado};
 use crate::estado::Estado;
+use crate::repo;
 use crate::sesion;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
@@ -81,16 +82,8 @@ async fn emitir_token(
     volver: Option<&str>,
 ) -> Resultado<()> {
     let token = token_aleatorio();
-    sqlx::query(
-        "INSERT INTO email_tokens (user_id, purpose, token_hash, expires_at)
-         VALUES ($1, $2, $3, $4)",
-    )
-    .bind(usuario)
-    .bind(proposito)
-    .bind(sha256_hex(token.as_bytes()))
-    .bind(Utc::now() + vida)
-    .execute(&e.bd)
-    .await?;
+    let hash = sha256_hex(token.as_bytes());
+    repo::insertar_token_correo(&e.bd, usuario, proposito, &hash, Utc::now() + vida).await?;
 
     let ruta = match proposito {
         // `volver` viaja dentro del enlace: tras confirmar, la web vuelve al plugin que la abrió.
@@ -131,10 +124,7 @@ pub async fn verificar_correo(
 ) -> Resultado<Response> {
     limitar(&e, &cabeceras)?;
     let usuario = usuario_de_token(&e, &cuerpo.token, "verify_email").await?;
-    sqlx::query("UPDATE users SET email_verified_at = NOW(), updated_at = NOW() WHERE id = $1")
-        .bind(usuario)
-        .execute(&e.bd)
-        .await?;
+    repo::marcar_correo_verificado(&e.bd, usuario).await?;
     marcar_usado(&e, &cuerpo.token, "verify_email").await?;
     // Confirmar el correo deja la sesión iniciada: el plugin que abrió la web continúa sin volver a escribir
     // la contraseña, y es el mismo permiso que ya da el enlace (llegó al buzón de la usuaria).
@@ -157,14 +147,8 @@ async fn usuario_de_token(e: &Estado, token: &str, proposito: &str) -> Resultado
 }
 
 async fn marcar_usado(e: &Estado, token: &str, proposito: &str) -> Resultado<()> {
-    sqlx::query(
-        "UPDATE email_tokens SET used_at = NOW()
-         WHERE token_hash = $1 AND purpose = $2 AND used_at IS NULL",
-    )
-    .bind(sha256_hex(token.as_bytes()))
-    .bind(proposito)
-    .execute(&e.bd)
-    .await?;
+    let hash = sha256_hex(token.as_bytes());
+    repo::marcar_token_usado(&e.bd, &hash, proposito).await?;
     Ok(())
 }
 
@@ -254,19 +238,12 @@ pub async fn nueva_clave(
     let usuario = usuario_de_token(&e, &cuerpo.token, "reset_password").await?;
 
     let hash = hashear(cuerpo.new_password).await?;
-    sqlx::query("UPDATE users SET password_hash = $2, updated_at = NOW() WHERE id = $1")
-        .bind(usuario)
-        .bind(hash)
-        .execute(&e.bd)
-        .await?;
+    repo::actualizar_clave(&e.bd, usuario, &hash).await?;
     marcar_usado(&e, &cuerpo.token, "reset_password").await?;
 
     // Cambiar la contraseña invalida todos los refresh tokens: si alguien entró
     // con la clave filtrada, su equipo deja de renovar licencia.
-    sqlx::query("UPDATE devices SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL")
-        .bind(usuario)
-        .execute(&e.bd)
-        .await?;
+    repo::revocar_dispositivos(&e.bd, usuario).await?;
     Ok(Json(json!({ "ok": true })).into_response())
 }
 

@@ -133,12 +133,18 @@ function franjaVertical(c, x, y, h, titulo, estadoOn = null) {
 export function pintarPlacaReplica(c) {
   c.save();
   c.scale(DPR, DPR);
+  pintarMarcoReplica(c);
+  pintarFranjasReplica(c);
+  pintarEtiquetasReplica(c);
+  c.restore();
+}
+
+function pintarMarcoReplica(c) {
   c.fillStyle = '#ffffff';
   c.fillRect(0, 0, ANCHO, ALTO);
   c.strokeStyle = TINTA;
   c.lineWidth = 1.6;
   c.strokeRect(1, 1, ANCHO - 2, ALTO - 2);
-
   c.beginPath();
   c.moveTo(0, 26);
   c.lineTo(ANCHO, 26);
@@ -150,7 +156,6 @@ export function pintarPlacaReplica(c) {
   c.fillText('REPLICA  //  WANDORIUS  v0.1.0', 16, 13.5);
   c.textAlign = 'right';
   c.fillText('—    ×', ANCHO - 18, 13.5);
-
   c.strokeStyle = TINTA;
   c.lineWidth = 1.2;
   c.strokeRect(540, 35, 224, 22);
@@ -159,13 +164,11 @@ export function pintarPlacaReplica(c) {
   c.fillText('<    ENDOMORPH V6    >', 652, 46.5);
   c.textAlign = 'right';
   c.fillText('48 BANDS · ADDITIVE', ANCHO - 24, 46.5);
-
   c.strokeStyle = TINTA;
   c.lineWidth = 1.3;
   c.strokeRect(24, 68, 1072, 200);
   c.strokeRect(24, 276, 1072, 250);
   c.strokeRect(24, 534, 1072, 138);
-
   c.strokeStyle = '#c4c4c8';
   c.lineWidth = 1;
   [314, 836].forEach((dx) => {
@@ -190,7 +193,9 @@ export function pintarPlacaReplica(c) {
     c.lineTo(dx, 672);
     c.stroke();
   });
+}
 
+function pintarFranjasReplica(c) {
   franjaVertical(c, 24, 68, 200, 'TIMBRE');
   franjaVertical(c, 314, 68, 200, 'AMP');
   franjaVertical(c, 836, 68, 200, 'PITCH');
@@ -203,7 +208,9 @@ export function pintarPlacaReplica(c) {
   franjaVertical(c, 274, 534, 138, 'DELAY', true);
   franjaVertical(c, 496, 534, 138, 'REVERB', true);
   franjaVertical(c, 910, 534, 138, 'COMP', false);
+}
 
+function pintarEtiquetasReplica(c) {
   c.fillStyle = TINTA;
   c.font = 'bold 8.5px "Departure Mono", monospace';
   c.textAlign = 'center';
@@ -217,14 +224,12 @@ export function pintarPlacaReplica(c) {
   c.fillText('PITCH', 964, 294);
   c.fillText('PHASE', 941, 386);
   c.fillText('VAR', 987, 386);
-
   PERILLAS_REPLICA.forEach((p) => {
     const offY = p.hero ? 33 : p.tam >= 32 ? 25 : p.tam >= 26 ? 21 : 18;
     c.fillStyle = TINTA;
     c.font = `bold ${p.hero ? 10.5 : p.tam >= 28 ? 9 : 8}px "Departure Mono", monospace`;
     c.fillText(p.etiqueta, p.px, p.py + offY);
   });
-  c.restore();
 }
 
 export function pintarEspectroReplica(c, W, H, estado, t) {

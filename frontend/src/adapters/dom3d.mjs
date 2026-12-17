@@ -27,7 +27,8 @@ export function pestanaOculta() {
 }
 
 export function fijarFondoDocumento(color) {
-  if (document.body) document.body.style.background = color;
+  // El color entra como token CSS; la hoja de estilos decide dónde se aplica.
+  if (document.body) document.body.style.setProperty('--fondo-escena', color);
 }
 
 export function suscribirVentana(tipo, fn, opciones) {

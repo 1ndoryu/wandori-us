@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE subscriptions SET stripe_subscription_id = $2, updated_at = NOW()\n         WHERE stripe_customer_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9b21c085080e8d60f063a2b87a5e1b9dd8488c04f98829fb0707dfcd6572c427"
+}

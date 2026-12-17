@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
-import { postApiAuthLogout } from '../api/generated/cuentas/cuentas';
 import type { Usuario } from '../api/generated/model';
 import { escucharVentana } from '../adapters/dom';
-import { ir } from '../adapters/navegacion';
-import { olvidarSesion } from '../hooks/useSesion';
+import { useCerrarSesion } from '../hooks/useCerrarSesion';
 import { useTextos } from '../hooks/useIdioma';
 import { ConmutadorIdioma } from './ConmutadorIdioma';
 
@@ -19,12 +17,7 @@ export interface EnlaceMenu {
 export function MenuMovil({ enlaces, usuario }: { enlaces: EnlaceMenu[]; usuario: Usuario | null }) {
   const t = useTextos({ en: {}, es: {} });
   const [abierto, setAbierto] = useState(false);
-
-  const cerrarSesion = async () => {
-    await postApiAuthLogout().catch(() => {});
-    olvidarSesion();
-    ir('/', true);
-  };
+  const cerrarSesion = useCerrarSesion();
 
   // El panel tapa contenido desplazable: con Escape se cierra sin tener que acertar en el botón.
   useEffect(() => {

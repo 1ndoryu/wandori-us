@@ -35,6 +35,26 @@ const TEXTOS = {
 } as const;
 
 export function Registrar({ ruta }: { ruta: Ruta }) {
+  const t = useTextos(TEXTOS);
+  const [creada, setCreada] = useState<string | null>(null);
+  const volver = ruta.parametros.get('volver');
+  if (creada !== null) {
+    return (
+      <MarcoPagina titulo={t.correoEnviado}>
+        <div className="tarjeta">
+          <Aviso tono="ok">{t.enviado(creada)}</Aviso>
+          <p className="nota-peq">{t.validez}</p>
+          <a className="btn-primario btn-enlace" href={volver ? `/login?volver=${encodeURIComponent(volver)}` : '/login'}>
+            {t.irEntrar}
+          </a>
+        </div>
+      </MarcoPagina>
+    );
+  }
+  return <FormularioRegistro volver={volver} alCrear={setCreada} />;
+}
+
+function FormularioRegistro({ volver, alCrear }: { volver: string | null; alCrear: (email: string) => void }) {
   const idioma = useIdioma();
   const t = useTextos(TEXTOS);
   const [email, setEmail] = useState('');
@@ -42,12 +62,9 @@ export function Registrar({ ruta }: { ruta: Ruta }) {
   const [repetida, setRepetida] = useState('');
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
-  const [creada, setCreada] = useState(false);
 
   // Tras crear la cuenta se vuelve al destino original (p. ej. `/auth/plugin`), pero hay que verificar antes.
   // El backend mete ese destino en el enlace del correo; aquí solo se muestra.
-  const volver = ruta.parametros.get('volver');
-
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== repetida) {
@@ -58,27 +75,13 @@ export function Registrar({ ruta }: { ruta: Ruta }) {
     setError('');
     try {
       await postApiAuthRegister({ email, password, locale: idioma, volver: volver ?? undefined });
-      setCreada(true);
+      alCrear(email);
     } catch (err) {
       setError(traducirErrorApi(err, idioma, t.errorConexion));
     } finally {
       setCargando(false);
     }
   };
-
-  if (creada) {
-    return (
-      <MarcoPagina titulo={t.correoEnviado}>
-        <div className="tarjeta">
-          <Aviso tono="ok">{t.enviado(email)}</Aviso>
-          <p className="nota-peq">{t.validez}</p>
-          <a className="btn-primario btn-enlace" href={volver ? `/login?volver=${encodeURIComponent(volver)}` : '/login'}>
-            {t.irEntrar}
-          </a>
-        </div>
-      </MarcoPagina>
-    );
-  }
 
   return (
     <MarcoPagina titulo={t.titulo}>

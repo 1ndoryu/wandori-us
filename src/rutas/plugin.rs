@@ -8,6 +8,7 @@ use super::{
 use crate::error::{cod, Api, Resultado};
 use crate::estado::Estado;
 use crate::licencia::{self, Lease};
+use crate::repo;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -75,20 +76,12 @@ pub async fn autorizar(
     asegurar_trial(&e.bd, usuario.id, machine).await?;
 
     let codigo = token_aleatorio();
-    sqlx::query(
-        "INSERT INTO plugin_auth_codes
-           (code_hash, user_id, machine_hash, device_name, os_info, code_challenge, expires_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)",
-    )
-    .bind(sha256_hex(codigo.as_bytes()))
-    .bind(usuario.id)
-    .bind(machine)
-    .bind(recortar(&cuerpo.device_name, 120))
-    .bind(recortar(&cuerpo.os_info, 200))
-    .bind(desafio)
-    .bind(Utc::now() + Duration::seconds(CODIGO_SEGUNDOS))
-    .execute(&e.bd)
-    .await?;
+    let hash = sha256_hex(codigo.as_bytes());
+    let nombre = recortar(&cuerpo.device_name, 120);
+    let os = recortar(&cuerpo.os_info, 200);
+    let expira = Utc::now() + Duration::seconds(CODIGO_SEGUNDOS);
+    repo::crear_codigo_autorizacion(&e.bd, &hash, usuario.id, machine, &nombre, &os, &desafio, expira)
+        .await?;
 
     Ok(Json(json!({ "code": codigo })))
 }
@@ -127,17 +120,7 @@ async fn asegurar_trial(bd: &PgPool, usuario: Uuid, machine: &str) -> Resultado<
 
     // `ON CONFLICT DO NOTHING` cubre las dos carreras posibles: dos pestañas del
     // mismo usuario y dos cuentas desde la misma máquina a la vez.
-    let filas = sqlx::query(
-        "INSERT INTO trials (user_id, machine_hash, ends_at)
-         VALUES ($1, $2, NOW() + $3::interval)
-         ON CONFLICT DO NOTHING",
-    )
-    .bind(usuario)
-    .bind(machine)
-    .bind(format!("{TRIAL_DIAS} days"))
-    .execute(bd)
-    .await?
-    .rows_affected();
+    let filas = repo::crear_trial(bd, usuario, machine, TRIAL_DIAS as i32).await?;
     if filas == 0 {
         return Err(Api::conflicto(
             cod::TRIAL_ALREADY_USED_ON_DEVICE,
@@ -232,23 +215,8 @@ async fn emitir(
     licencia: &mut super::Licencia,
 ) -> Resultado<(String, String)> {
     let refresh = token_aleatorio();
-    sqlx::query(
-        "INSERT INTO devices (user_id, machine_hash, device_name, os_info, refresh_token_hash)
-         VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT (user_id, machine_hash) DO UPDATE
-           SET refresh_token_hash = EXCLUDED.refresh_token_hash,
-               device_name = EXCLUDED.device_name,
-               os_info = EXCLUDED.os_info,
-               last_seen_at = NOW(),
-               revoked_at = NULL",
-    )
-    .bind(usuario)
-    .bind(machine)
-    .bind(nombre)
-    .bind(os)
-    .bind(sha256_hex(refresh.as_bytes()))
-    .execute(&e.bd)
-    .await?;
+    let hash = sha256_hex(refresh.as_bytes());
+    repo::guardar_dispositivo(&e.bd, usuario, machine, nombre, os, &hash).await?;
 
     let email = sqlx::query_scalar::<_, String>("SELECT email FROM users WHERE id = $1")
         .bind(usuario)
@@ -334,10 +302,6 @@ pub async fn revocar(
 ) -> Resultado<Response> {
     let usuario = usuario_actual(&e, &jar).await?;
     // El `user_id` en el WHERE impide revocar máquinas de otra cuenta.
-    sqlx::query("UPDATE devices SET revoked_at = NOW() WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL")
-        .bind(id)
-        .bind(usuario.id)
-        .execute(&e.bd)
-        .await?;
+    repo::revocar_dispositivo(&e.bd, id, usuario.id).await?;
     Ok(StatusCode::NO_CONTENT.into_response())
 }

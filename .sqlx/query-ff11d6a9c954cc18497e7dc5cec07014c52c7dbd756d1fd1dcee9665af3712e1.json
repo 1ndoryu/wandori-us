@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO stripe_events (stripe_event_id, event_type) VALUES ($1, $2)\n         ON CONFLICT (stripe_event_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ff11d6a9c954cc18497e7dc5cec07014c52c7dbd756d1fd1dcee9665af3712e1"
+}

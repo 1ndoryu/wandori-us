@@ -50,23 +50,7 @@ export function construirCajaVst(THREE, opciones) {
   raiz.add(cuerpo);
 
   const placaY = 0.003;
-  const texturaFrontal = new THREE.CanvasTexture(lienzoFrontal);
-  texturaFrontal.colorSpace = THREE.SRGBColorSpace;
-  texturaFrontal.anisotropy = 8;
-  texturaFrontal.minFilter = THREE.LinearMipmapLinearFilter;
-  texturaFrontal.magFilter = THREE.LinearFilter;
-
-  const matPlaca = new THREE.MeshStandardMaterial({
-    map: texturaFrontal,
-    roughness: 0.56,
-    metalness: 0.0,
-    envMapIntensity: APARIENCIA_DEFECTO.reflejoPlaca,
-  });
-  const placa = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.04, D - 0.04), matPlaca);
-  placa.rotation.x = -Math.PI / 2;
-  placa.position.y = placaY;
-  placa.receiveShadow = true;
-  raiz.add(placa);
+  const { texturaFrontal, matPlaca } = crearPlacaFrontal(THREE, raiz, lienzoFrontal, W, D, placaY);
 
   const geoLinea = new THREE.BoxGeometry(0.01, 0.022, D * 0.8);
   for (const lado of [-1, 1]) {
@@ -76,7 +60,7 @@ export function construirCajaVst(THREE, opciones) {
   }
 
   agregarPanelTrasero(THREE, raiz, mats, D, H);
-  agregarBaseInferior(THREE, raiz, mats, W, D, H, nombre, serie, subtituloTrasero);
+  agregarBaseInferior(THREE, raiz, mats, { W, D, H, nombre, serie, subtituloTrasero });
 
   return {
     raiz,
@@ -90,6 +74,26 @@ export function construirCajaVst(THREE, opciones) {
       texturaFrontal.needsUpdate = true;
     },
   };
+}
+
+function crearPlacaFrontal(THREE, raiz, lienzoFrontal, W, D, placaY) {
+  const texturaFrontal = new THREE.CanvasTexture(lienzoFrontal);
+  texturaFrontal.colorSpace = THREE.SRGBColorSpace;
+  texturaFrontal.anisotropy = 8;
+  texturaFrontal.minFilter = THREE.LinearMipmapLinearFilter;
+  texturaFrontal.magFilter = THREE.LinearFilter;
+  const matPlaca = new THREE.MeshStandardMaterial({
+    map: texturaFrontal,
+    roughness: 0.56,
+    metalness: 0.0,
+    envMapIntensity: APARIENCIA_DEFECTO.reflejoPlaca,
+  });
+  const placa = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.04, D - 0.04), matPlaca);
+  placa.rotation.x = -Math.PI / 2;
+  placa.position.y = placaY;
+  placa.receiveShadow = true;
+  raiz.add(placa);
+  return { texturaFrontal, matPlaca };
 }
 
 function agregarPanelTrasero(THREE, raiz, mats, D, H) {
@@ -124,7 +128,8 @@ function agregarPanelTrasero(THREE, raiz, mats, D, H) {
   raiz.add(swPalanca);
 }
 
-function agregarBaseInferior(THREE, raiz, mats, W, D, H, nombre, serie, subtituloTrasero) {
+function agregarBaseInferior(THREE, raiz, mats, opciones) {
+  const { W, D, H, nombre, serie, subtituloTrasero } = opciones;
   const baseCanvas = crearCanvas2d(512, 320);
   const bctx = baseCanvas.getContext('2d');
   bctx.fillStyle = '#e8e8e4';

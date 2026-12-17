@@ -7,7 +7,8 @@ const CLAVE = 'wandorius-idioma';
 function almacen(): Storage | null {
   try {
     return window.localStorage;
-  } catch {
+  } catch (err) {
+    console.warn('localStorage no disponible; el idioma dura la sesión', err);
     return null;
   }
 }

@@ -59,6 +59,28 @@ const ESTADO_INICIAL: EstadoLanding = { indice: 0, errorWebGL: false, plugins: [
  * Estado de la portada: qué instrumento se está viendo y si la escena 3D arrancó. La sesión y las acciones de
  * cuenta viven en las páginas (`/login`, `/account`…): la portada ya no abre modales.
  */
+function montarEscena(
+  canvas: HTMLCanvasElement | null,
+  bancoAudio: ReturnType<typeof crearBancoAudio>,
+  cancelado: () => boolean,
+  alCambiarIndice: (i: number) => void,
+  alFallar: () => void,
+): EscenaWandorius | null {
+  if (!canvas || cancelado()) return null;
+  try {
+    return crearEscenaWandorius(THREE, OrbitControls, {
+      canvas,
+      catalogo: CATALOGO,
+      bancoAudio,
+      alCambiarVst: (_meta: ItemCatalogoVst, i: number) => alCambiarIndice(i),
+    });
+  } catch (err) {
+    console.warn('no se pudo montar la escena 3D', err);
+    alFallar();
+    return null;
+  }
+}
+
 export function useLandingWandorius() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const escenaRef = useRef<EscenaWandorius | null>(null);
@@ -78,21 +100,19 @@ export function useLandingWandorius() {
     const quitarPointer = escucharVentana('pointerdown', desbloquear, { once: true });
     const quitarKey = escucharVentana('keydown', desbloquear, { once: true });
 
+    const montar = () => {
+      escenaRef.current = montarEscena(
+        canvasRef.current,
+        bancoAudio,
+        () => cancelado,
+        (i) => actualizar({ indice: i }),
+        () => actualizar({ errorWebGL: true }),
+      );
+    };
     esperarFuentes()
-      .then(() => {
-        if (cancelado || !canvasRef.current) return;
-        try {
-          escenaRef.current = crearEscenaWandorius(THREE, OrbitControls, {
-            canvas: canvasRef.current,
-            catalogo: CATALOGO,
-            bancoAudio,
-            alCambiarVst: (_meta: ItemCatalogoVst, i: number) => actualizar({ indice: i }),
-          });
-        } catch {
-          actualizar({ errorWebGL: true });
-        }
-      })
-      .catch(() => {
+      .then(montar)
+      .catch((err) => {
+        console.warn('no se pudieron cargar las fuentes', err);
         if (!cancelado) actualizar({ errorWebGL: true });
       });
 
@@ -110,7 +130,7 @@ export function useLandingWandorius() {
       .then((res) => {
         if (res.status === 200) actualizar({ plugins: res.data.plugins ?? [] });
       })
-      .catch(() => {});
+      .catch((err) => console.warn('no se pudo cargar el catálogo de plugins', err));
   }, []);
 
   const vstActual = CATALOGO[estado.indice];

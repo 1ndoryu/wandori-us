@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
-import { ir } from '../adapters/navegacion';
-import { postApiAuthLogout } from '../api/generated/cuentas/cuentas';
 import type { Usuario } from '../api/generated/model';
-import { olvidarSesion } from '../hooks/useSesion';
+import { useCerrarSesion } from '../hooks/useCerrarSesion';
 import { useTextos } from '../hooks/useIdioma';
 import { ConmutadorIdioma } from './ConmutadorIdioma';
 import { MenuMovil } from './MenuMovil';
@@ -20,11 +18,7 @@ interface MarcoPaginaProps {
  */
 export function MarcoPagina({ titulo, usuario, ancho = 'normal', children }: MarcoPaginaProps) {
   const t = useTextos({ en: {}, es: {} });
-  const cerrarSesion = async () => {
-    await postApiAuthLogout().catch(() => {});
-    olvidarSesion();
-    ir('/', true);
-  };
+  const cerrarSesion = useCerrarSesion();
 
   return (
     <div className="pagina">

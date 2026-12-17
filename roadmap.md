@@ -16,9 +16,7 @@
 - [ ] `12CA-14` — **Stripe correcto y E2E.** `current_period_end` con respaldo en `items.data[0]`, `invoice.paid` actualizando el periodo, y recorrido real en Test Mode (checkout, webhooks, portal, cancelación y `past_due`). Hecho con la prueba de extremo a extremo y las credenciales live son de la usuaria.
 - [ ] `12CA-17` — **Prueba E2E de actualización real.** Subir `0.1.1`, ver el aviso, descargar con cuenta verificada, instalar en `C:\Program Files\Common Files\VST3` y comprobar que FL Studio carga la versión nueva. Hecho con el recorrido completo anotado.
 - [ ] `SF-150` — **Verificar `wandori.us` en el proveedor de correo y fijar el remitente del dominio.** Hoy Brevo manda como `noreply@nakomi.studio` porque Resend rechaza `wandori.us` con 550. Criterio: un alta en producción llega a un buzón real con `From: Wandorius <noreply@wandori.us>`.
-- [ ] `SF-149` — **Migrar los 8 `sqlx::query_as` restantes a `query_as!`.** `catalogo.rs` ya lo está y `.sqlx/` se versiona; quedan `auth.rs`, `mod.rs` y `plugin.rs`. Sentinel los marca en cuanto se toque uno de esos archivos. Criterio: `cargo check` offline con `SQLX_OFFLINE=true` en verde tras regenerar la caché en la 89.
 
-- [ ] `16CA-1` — **Bajar a cero los 142 hallazgos de `sentinela check --all`.** Plan: `../Agente/planes/plan-hallazgos-productos-2026-12-16.md` (ola 3). Bloques en orden: seguridad (10), async/red/BD (51), estructura (31), CSS (48), front (2). Hecho cuando `sentinela check --all` da 0, la compilación o el type-check pasan y las pruebas de lo tocado están en verde. · prioridad: media · urgencia: normal
 
 ## Bloqueos
 
@@ -34,4 +32,3 @@
 - `../Agente/planes/plan-vst-estabilidad-rendimiento-telemetria-2026-12-12.md` — fase 3 y 4: `12CA-12` (servidor) y el enlace de descargas de `12CA-16` cerrados el 2026-12-12 (evidencia en `Agente/completados/tareas-2026-12-12.md`); abiertos `12CA-10`, `12CA-12b`, `12CA-13`, `12CA-14` y `12CA-17`.
 - `Agente/planes/plan-wandori-us-2026-12-01.md` — plan maestro de Wandorius, Fase 1 (bloques 1.1 a 1.4). Bloques 1.1 y 1.2 cerrados (evidencia en `Agente/completados/tareas-2026-12-01.md` y en los `Agente/completados/` de cada proyecto de plugin); bloques 1.3 y 1.4 (salvo lo reservado a la usuaria) cerrados; queda `SF-135`.
 
-- `../Agente/planes/plan-hallazgos-productos-2026-12-16.md` — `16CA-1` — bajar a cero los hallazgos del gate; ola 3.

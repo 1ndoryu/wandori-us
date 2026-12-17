@@ -160,7 +160,7 @@ export function crearBancoAudio() {
   async function cargarMuestra(slug, url) {
     const ac = asegurarCtx();
     if (!ac) return false;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
     const arr = await res.arrayBuffer();
     const buf = await ac.decodeAudioData(arr);
     buffers.set(slug, buf);

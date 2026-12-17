@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO trials (user_id, machine_hash, ends_at)\n         VALUES ($1, $2, NOW() + make_interval(days => $3))\n         ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3918c11af21e3e0a98c50bc1743335367a97363bae05ccbc57ad7c2ba351204c"
+}

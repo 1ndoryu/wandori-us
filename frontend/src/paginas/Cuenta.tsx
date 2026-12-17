@@ -123,32 +123,7 @@ function Contenido({ email, verificado }: { email: string; verificado: boolean }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const suscribirse = async () => {
-    setOcupado(true);
-    setError('');
-    try {
-      // Stripe Checkout se pinta en su idioma: le pasamos el nuestro.
-      const res = await postApiBillingCheckout({ locale: idioma });
-      if (res.status === 200) salirA(res.data.url);
-    } catch (err) {
-      setError(traducirErrorApi(err, idioma));
-    } finally {
-      setOcupado(false);
-    }
-  };
-
-  const gestionar = async () => {
-    setOcupado(true);
-    setError('');
-    try {
-      const res = await postApiBillingPortal();
-      if (res.status === 200) salirA(res.data.url);
-    } catch (err) {
-      setError(traducirErrorApi(err, idioma));
-    } finally {
-      setOcupado(false);
-    }
-  };
+  const { suscribirse, gestionar } = usePago(idioma, setOcupado, setError);
 
   const revocar = async (d: Dispositivo) => {
     setOcupado(true);
@@ -167,11 +142,6 @@ function Contenido({ email, verificado }: { email: string; verificado: boolean }
 
   if (cargando) return <Aviso>{t.cargandoCuenta}</Aviso>;
 
-  const suscripcion = cuenta?.subscription ?? null;
-  const trial = cuenta?.trial ?? null;
-  const suscrito = suscripcion && (suscripcion.status === 'active' || suscripcion.status === 'past_due');
-  const pruebaVigente = trial && !trial.revoked_at && new Date(trial.ends_at) > new Date();
-
   return (
     <div className="secciones">
       {!verificado && (
@@ -179,96 +149,169 @@ function Contenido({ email, verificado }: { email: string; verificado: boolean }
           {t.sinConfirmar} {email}.
         </Aviso>
       )}
-
-      <section className="seccion">
-        <h2 className="seccion__titulo">{t.plan}</h2>
-        {suscrito ? (
-          <div className="fila-dato">
-            <span>
-              <b>{t.suscrito}</b> · {suscripcion.status === 'past_due' ? t.pagoFallido : t.activa}
-              {suscripcion.cancel_at_period_end ? ` · ${t.cancelaAlFinal}` : ''}
-            </span>
-            <span className="dato-suave">
-              {t.renueva} {fecha(suscripcion.current_period_end, idioma)}
-            </span>
-          </div>
-        ) : pruebaVigente ? (
-          <div className="fila-dato">
-            <span>
-              <b>{t.prueba}</b> ·{' '}
-              {t.diasRestantes(
-                Math.max(0, Math.ceil((new Date(trial.ends_at).getTime() - Date.now()) / 86400000)),
-              )}
-            </span>
-            <span className="dato-suave">
-              {t.termina} {fecha(trial.ends_at, idioma)}
-            </span>
-          </div>
-        ) : (
-          <div className="fila-dato">
-            <span>{trial ? <b>{t.pruebaTerminada}</b> : <b>{t.sinPrueba}</b>}</span>
-            <span className="dato-suave">{t.suscribete}</span>
-          </div>
-        )}
-        <div className="acciones">
-          {suscrito ? (
-            <button type="button" className="btn-primario" disabled={ocupado} onClick={gestionar}>
-              {ocupado ? t.abriendo : t.gestionar}
-            </button>
-          ) : (
-            <button type="button" className="btn-primario" disabled={ocupado} onClick={suscribirse}>
-              {ocupado ? t.abriendo : t.suscribirse}
-            </button>
-          )}
-        </div>
-        {aviso && <Aviso tono="ok">{aviso}</Aviso>}
-        {error && <Aviso tono="error">{error}</Aviso>}
-      </section>
-
-      <section className="seccion">
-        <h2 className="seccion__titulo">
-          {t.dispositivos}{' '}
-          <span className="dato-suave">
-            {dispositivos.length} / {maximo}
-          </span>
-        </h2>
-        {dispositivos.length === 0 ? (
-          <p className="dato-suave">{t.sinDispositivos}</p>
-        ) : (
-          <ul className="lista-dispositivos">
-            {dispositivos.map((d) => (
-              <li key={d.id} className="dispositivo">
-                <div>
-                  <span className="dispositivo__nombre">{d.device_name}</span>
-                  <span className="dato-suave">{d.os_info}</span>
-                </div>
-                <span className="dato-suave">
-                  {t.visto} {fecha(d.last_seen_at, idioma)}
-                </span>
-                <button
-                  type="button"
-                  className="btn-secundario"
-                  disabled={ocupado}
-                  onClick={() => revocar(d)}
-                >
-                  {t.quitar}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="nota-peq">{t.notaQuitar}</p>
-      </section>
-
-      <section className="seccion">
-        <h2 className="seccion__titulo">{t.descargas}</h2>
-        <p className="dato-suave">{t.instaladores}</p>
-        <div className="acciones">
-          <button type="button" className="btn-secundario" onClick={() => ir('/downloads')}>
-            {t.irADescargas}
-          </button>
-        </div>
-      </section>
+      <SeccionPlan cuenta={cuenta} ocupado={ocupado} aviso={aviso} error={error} onSuscribir={suscribirse} onGestionar={gestionar} />
+      <SeccionDispositivos
+        dispositivos={dispositivos}
+        maximo={maximo}
+        ocupado={ocupado}
+        onRevocar={revocar}
+      />
+      <SeccionDescargas />
     </div>
+  );
+}
+
+/** Abre Checkout o el portal de Stripe con el estado de ocupado y el error de la página. */
+function usePago(
+  idioma: ReturnType<typeof useIdioma>,
+  setOcupado: (v: boolean) => void,
+  setError: (v: string) => void,
+) {
+  const ejecutar = async (accion: () => Promise<{ status: number; data: unknown }>) => {
+    setOcupado(true);
+    setError('');
+    try {
+      const res = await accion();
+      const url = (res.data as { url?: unknown } | null)?.url;
+      if (res.status === 200 && typeof url === 'string') salirA(url);
+    } catch (err) {
+      setError(traducirErrorApi(err, idioma));
+    } finally {
+      setOcupado(false);
+    }
+  };
+  return {
+    suscribirse: () => ejecutar(() => postApiBillingCheckout({ locale: idioma })),
+    gestionar: () => ejecutar(() => postApiBillingPortal()),
+  };
+}
+
+function SeccionPlan({
+  cuenta,
+  ocupado,
+  aviso,
+  error,
+  onSuscribir,
+  onGestionar,
+}: {
+  cuenta: CuentaApi | null;
+  ocupado: boolean;
+  aviso: string;
+  error: string;
+  onSuscribir: () => void;
+  onGestionar: () => void;
+}) {
+  const idioma = useIdioma();
+  const t = useTextos(TEXTOS);
+  const suscripcion = cuenta?.subscription ?? null;
+  const trial = cuenta?.trial ?? null;
+  const suscrito = suscripcion && (suscripcion.status === 'active' || suscripcion.status === 'past_due');
+  const pruebaVigente = trial && !trial.revoked_at && new Date(trial.ends_at) > new Date();
+
+  const estado = suscrito ? (
+    <div className="fila-dato">
+      <span>
+        <b>{t.suscrito}</b> · {suscripcion.status === 'past_due' ? t.pagoFallido : t.activa}
+        {suscripcion.cancel_at_period_end ? ` · ${t.cancelaAlFinal}` : ''}
+      </span>
+      <span className="dato-suave">
+        {t.renueva} {fecha(suscripcion.current_period_end, idioma)}
+      </span>
+    </div>
+  ) : pruebaVigente ? (
+    <div className="fila-dato">
+      <span>
+        <b>{t.prueba}</b> ·{' '}
+        {t.diasRestantes(Math.max(0, Math.ceil((new Date(trial.ends_at).getTime() - Date.now()) / 86400000)))}
+      </span>
+      <span className="dato-suave">
+        {t.termina} {fecha(trial.ends_at, idioma)}
+      </span>
+    </div>
+  ) : (
+    <div className="fila-dato">
+      <span>{trial ? <b>{t.pruebaTerminada}</b> : <b>{t.sinPrueba}</b>}</span>
+      <span className="dato-suave">{t.suscribete}</span>
+    </div>
+  );
+
+  return (
+    <section className="seccion">
+      <h2 className="seccion__titulo">{t.plan}</h2>
+      {estado}
+      <div className="acciones">
+        <button
+          type="button"
+          className="btn-primario"
+          disabled={ocupado}
+          onClick={suscrito ? onGestionar : onSuscribir}
+        >
+          {ocupado ? t.abriendo : suscrito ? t.gestionar : t.suscribirse}
+        </button>
+      </div>
+      {aviso && <Aviso tono="ok">{aviso}</Aviso>}
+      {error && <Aviso tono="error">{error}</Aviso>}
+    </section>
+  );
+}
+
+function SeccionDispositivos({
+  dispositivos,
+  maximo,
+  ocupado,
+  onRevocar,
+}: {
+  dispositivos: Dispositivo[];
+  maximo: number;
+  ocupado: boolean;
+  onRevocar: (d: Dispositivo) => void;
+}) {
+  const idioma = useIdioma();
+  const t = useTextos(TEXTOS);
+  return (
+    <section className="seccion">
+      <h2 className="seccion__titulo">
+        {t.dispositivos}{' '}
+        <span className="dato-suave">
+          {dispositivos.length} / {maximo}
+        </span>
+      </h2>
+      {dispositivos.length === 0 ? (
+        <p className="dato-suave">{t.sinDispositivos}</p>
+      ) : (
+        <ul className="lista-dispositivos">
+          {dispositivos.map((d) => (
+            <li key={d.id} className="dispositivo">
+              <div>
+                <span className="dispositivo__nombre">{d.device_name}</span>
+                <span className="dato-suave">{d.os_info}</span>
+              </div>
+              <span className="dato-suave">
+                {t.visto} {fecha(d.last_seen_at, idioma)}
+              </span>
+              <button type="button" className="btn-secundario" disabled={ocupado} onClick={() => onRevocar(d)}>
+                {t.quitar}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="nota-peq">{t.notaQuitar}</p>
+    </section>
+  );
+}
+
+function SeccionDescargas() {
+  const t = useTextos(TEXTOS);
+  return (
+    <section className="seccion">
+      <h2 className="seccion__titulo">{t.descargas}</h2>
+      <p className="dato-suave">{t.instaladores}</p>
+      <div className="acciones">
+        <button type="button" className="btn-secundario" onClick={() => ir('/downloads')}>
+          {t.irADescargas}
+        </button>
+      </div>
+    </section>
   );
 }

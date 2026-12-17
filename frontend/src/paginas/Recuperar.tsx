@@ -100,34 +100,44 @@ function PedirEnlace() {
   );
 }
 
+interface EstadoClave {
+  password: string;
+  repetida: string;
+  cargando: boolean;
+  hecha: boolean;
+  error: string;
+}
+
 function NuevaClave({ token }: { token: string }) {
   const idioma = useIdioma();
   const t = useTextos(TEXTOS);
-  const [password, setPassword] = useState('');
-  const [repetida, setRepetida] = useState('');
-  const [cargando, setCargando] = useState(false);
-  const [hecha, setHecha] = useState(false);
-  const [error, setError] = useState('');
+  const [clave, setClave] = useState<EstadoClave>({
+    password: '',
+    repetida: '',
+    cargando: false,
+    hecha: false,
+    error: '',
+  });
+  const cambiar = (parche: Partial<EstadoClave>) => setClave((prev) => ({ ...prev, ...parche }));
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== repetida) {
-      setError(t.clavesDistintas);
+    if (clave.password !== clave.repetida) {
+      cambiar({ error: t.clavesDistintas });
       return;
     }
-    setCargando(true);
-    setError('');
+    cambiar({ cargando: true, error: '' });
     try {
-      await postApiAuthResetPassword({ token, new_password: password });
-      setHecha(true);
+      await postApiAuthResetPassword({ token, new_password: clave.password });
+      cambiar({ hecha: true });
     } catch (err) {
-      setError(traducirErrorApi(err, idioma, t.invalido));
+      cambiar({ error: traducirErrorApi(err, idioma, t.invalido) });
     } finally {
-      setCargando(false);
+      cambiar({ cargando: false });
     }
   };
 
-  if (hecha) {
+  if (clave.hecha) {
     return (
       <MarcoPagina titulo={t.hecha}>
         <div className="tarjeta">
@@ -148,8 +158,8 @@ function NuevaClave({ token }: { token: string }) {
           etiqueta={t.nueva}
           tipo="password"
           autoComplete="new-password"
-          valor={password}
-          alCambiar={setPassword}
+          valor={clave.password}
+          alCambiar={(password) => cambiar({ password })}
           minimo={8}
           ayuda={t.alMenos8}
         />
@@ -158,14 +168,14 @@ function NuevaClave({ token }: { token: string }) {
           etiqueta={t.repetirClave}
           tipo="password"
           autoComplete="new-password"
-          valor={repetida}
-          alCambiar={setRepetida}
+          valor={clave.repetida}
+          alCambiar={(repetida) => cambiar({ repetida })}
           minimo={8}
         />
-        <button type="submit" className="btn-primario" disabled={cargando}>
-          {cargando ? t.guardando : t.guardar}
+        <button type="submit" className="btn-primario" disabled={clave.cargando}>
+          {clave.cargando ? t.guardando : t.guardar}
         </button>
-        {error && <Aviso tono="error">{error}</Aviso>}
+        {clave.error && <Aviso tono="error">{clave.error}</Aviso>}
       </form>
     </MarcoPagina>
   );

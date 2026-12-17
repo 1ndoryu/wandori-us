@@ -56,38 +56,55 @@ function tamano(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function Descargas() {
-  const idioma = useIdioma();
-  const t = useTextos(TEXTOS);
-  const { usuario } = useSesion();
+type RespuestaVersion = Awaited<ReturnType<typeof getApiReleasesLatest>>;
+
+function mapearEntradas(
+  visibles: Plugin[],
+  versiones: (RespuestaVersion | null)[],
+): Entrada[] {
+  return visibles.map((plugin, i) => {
+    const r = versiones[i];
+    return { plugin, version: r && r.status === 200 ? r.data : null };
+  });
+}
+
+/** Catálogo visible con su última versión; un 404 de versión se muestra como «próximamente». */
+function useEntradas(idioma: ReturnType<typeof useIdioma>) {
   const [entradas, setEntradas] = useState<Entrada[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let vivo = true;
-    getApiPlugins()
-      .then(async (res) => {
+    void (async () => {
+      try {
+        const res = await getApiPlugins();
         if (!vivo || res.status !== 200) return;
         const visibles = res.data.plugins.filter((p) => p.status !== 'hidden');
-        // `releases/latest` devuelve 404 mientras un plugin no tenga versión publicada: no es un error de la página.
         const versiones = await Promise.all(
           visibles.map((p) => getApiReleasesLatest({ plugin: p.slug }).catch(() => null)),
         );
         if (!vivo) return;
-        setEntradas(
-          visibles.map((plugin, i) => {
-            const r = versiones[i];
-            return { plugin, version: r && r.status === 200 ? r.data : null };
-          }),
-        );
-      })
-      .catch((err) => vivo && setError(traducirErrorApi(err, idioma)))
-      .finally(() => vivo && setCargando(false));
+        setEntradas(mapearEntradas(visibles, versiones));
+      } catch (err) {
+        if (vivo) setError(traducirErrorApi(err, idioma));
+      } finally {
+        if (vivo) setCargando(false);
+      }
+    })();
     return () => {
       vivo = false;
     };
   }, [idioma]);
+
+  return { entradas, cargando, error };
+}
+
+export function Descargas() {
+  const idioma = useIdioma();
+  const t = useTextos(TEXTOS);
+  const { usuario } = useSesion();
+  const { entradas, cargando, error } = useEntradas(idioma);
 
   const descargar = (version: UltimaVersion) => {
     if (!usuario) {
@@ -108,33 +125,13 @@ export function Descargas() {
 
       <div className="descargas">
         {entradas.map(({ plugin, version }) => (
-          <article key={plugin.slug} className="descarga">
-            <header className="descarga__top">
-              <h2 className="descarga__nombre">{plugin.name}</h2>
-              <span className="dato-suave">
-                {version ? `v${version.latest_version} · win-x64` : t.pronto}
-              </span>
-            </header>
-            <p className="dato-suave">{idioma === 'es' ? plugin.tagline_es : plugin.tagline_en}</p>
-
-            {version ? (
-              <>
-                <dl className="ficha">
-                  <dt>{t.archivo}</dt>
-                  <dd>{version.artifact.filename}</dd>
-                  <dt>{t.tamano}</dt>
-                  <dd>{tamano(version.artifact.size_bytes)}</dd>
-                  <dt>SHA-256</dt>
-                  <dd className="ficha__hash">{version.artifact.sha256}</dd>
-                </dl>
-                <button type="button" className="btn-primario" onClick={() => descargar(version)}>
-                  {usuario ? t.descargar(version.latest_version) : t.entrar}
-                </button>
-              </>
-            ) : (
-              <p className="dato-suave">{t.noPublicado}</p>
-            )}
-          </article>
+          <TarjetaDescarga
+            key={plugin.slug}
+            plugin={plugin}
+            version={version}
+            usuario={usuario !== null}
+            alDescargar={descargar}
+          />
         ))}
       </div>
 
@@ -148,5 +145,47 @@ export function Descargas() {
         <p className="nota-peq">{t.hash}</p>
       </section>
     </MarcoPagina>
+  );
+}
+
+function TarjetaDescarga({
+  plugin,
+  version,
+  usuario,
+  alDescargar,
+}: {
+  plugin: Plugin;
+  version: UltimaVersion | null;
+  usuario: boolean;
+  alDescargar: (version: UltimaVersion) => void;
+}) {
+  const idioma = useIdioma();
+  const t = useTextos(TEXTOS);
+  return (
+    <article className="descarga">
+      <header className="descarga__top">
+        <h2 className="descarga__nombre">{plugin.name}</h2>
+        <span className="dato-suave">{version ? `v${version.latest_version} · win-x64` : t.pronto}</span>
+      </header>
+      <p className="dato-suave">{idioma === 'es' ? plugin.tagline_es : plugin.tagline_en}</p>
+
+      {version ? (
+        <>
+          <dl className="ficha">
+            <dt>{t.archivo}</dt>
+            <dd>{version.artifact.filename}</dd>
+            <dt>{t.tamano}</dt>
+            <dd>{tamano(version.artifact.size_bytes)}</dd>
+            <dt>SHA-256</dt>
+            <dd className="ficha__hash">{version.artifact.sha256}</dd>
+          </dl>
+          <button type="button" className="btn-primario" onClick={() => alDescargar(version)}>
+            {usuario ? t.descargar(version.latest_version) : t.entrar}
+          </button>
+        </>
+      ) : (
+        <p className="dato-suave">{t.noPublicado}</p>
+      )}
+    </article>
   );
 }

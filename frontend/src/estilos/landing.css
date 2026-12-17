@@ -142,7 +142,7 @@ a.nav__login {
      hueco. Con 8 px arriba y 6 abajo quedaban 12 px de aire encima de la letra y 10 debajo (medido
      en el navegador); con 7 y 7 la tinta queda en el centro exacto, 11 y 11. La altura no cambia. */
   padding: 7px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--ink);
   border-radius: var(--radius-none);
   background: var(--btn-glass);
   color: var(--ink);
@@ -153,7 +153,7 @@ a.nav__login {
 .nav__login:hover,
 .nav__login:focus-visible {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--bg);
   outline: none;
 }
 
@@ -175,7 +175,7 @@ a.nav__login {
   pointer-events: auto;
   display: flex;
   align-items: stretch;
-  border: 1px solid var(--line);
+  border: 1px solid var(--ink);
   background: var(--panel-glass);
   backdrop-filter: blur(8px);
   height: 44px;
@@ -198,7 +198,7 @@ a.nav__login {
 .dock__flecha:hover,
 .dock__flecha:focus-visible {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--bg);
   outline: none;
 }
 
@@ -207,8 +207,8 @@ a.nav__login {
   align-items: center;
   gap: 14px;
   padding: 0 22px;
-  border-left: 1px solid var(--line);
-  border-right: 1px solid var(--line);
+  border-left: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
   min-width: 210px;
   justify-content: space-between;
 }
@@ -228,9 +228,9 @@ a.nav__login {
 
 .dock__descargar {
   border: 0;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--ink);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--bg);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   letter-spacing: 0.16em;
@@ -241,7 +241,7 @@ a.nav__login {
 
 .dock__descargar:hover,
 .dock__descargar:focus-visible {
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
   outline: none;
 }
@@ -251,60 +251,6 @@ a.nav__login {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
-}
-
-/* Modales minimalistas */
-.velo {
-  position: fixed;
-  inset: 0;
-  background: var(--velo);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 40;
-  padding: 20px;
-}
-
-.modal {
-  width: 100%;
-  max-width: 400px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  padding: 22px 24px 24px;
-}
-
-.modal__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--hair);
-  margin-bottom: 18px;
-}
-
-.modal__titulo {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: normal;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.modal__cerrar {
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
-  width: 26px;
-  height: 26px;
-  font-family: var(--font-mono);
-  font-size: var(--text-md);
-  cursor: pointer;
-}
-
-.modal__cerrar:hover {
-  background: var(--ink);
-  color: var(--paper);
 }
 
 .precio__cifra {
@@ -333,30 +279,6 @@ a.nav__login {
   color: var(--muted);
 }
 
-.tabs {
-  display: flex;
-  margin-bottom: 16px;
-  border: 1px solid var(--line);
-}
-
-.tabs__btn {
-  flex: 1;
-  height: 32px;
-  border: 0;
-  background: var(--paper);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.tabs__btn[data-activo='true'] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
 .campo {
   display: flex;
   flex-direction: column;
@@ -371,26 +293,26 @@ a.nav__login {
 .campo input {
   height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--ink);
   border-radius: var(--radius-none);
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: var(--text-md);
 }
 
 .campo input:focus {
-  outline: 1px solid var(--line);
+  outline: 1px solid var(--ink);
   outline-offset: 1px;
 }
 
 .btn-primario {
   width: 100%;
   height: 38px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--ink);
   border-radius: var(--radius-none);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--bg);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   letter-spacing: 0.16em;
@@ -399,21 +321,13 @@ a.nav__login {
 }
 
 .btn-primario:hover:not(:disabled) {
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
 }
 
 .btn-primario:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.aviso {
-  margin: 12px 0 0;
-  font-size: var(--text-xs);
-  color: var(--ink);
-  line-height: 1.5;
-  text-align: center;
 }
 
 .nota-peq {
@@ -432,7 +346,7 @@ a.nav__login {
   width: 44px;
   height: 44px;
   margin-left: auto;
-  border: 1px solid var(--line);
+  border: 1px solid var(--ink);
   border-radius: var(--radius-none);
   background: var(--btn-glass);
   cursor: pointer;
@@ -513,8 +427,8 @@ a.nav__login {
     left: 0;
     right: 0;
     padding: 8px 16px 16px;
-    border-bottom: 1px solid var(--line);
-    background: var(--paper);
+    border-bottom: 1px solid var(--ink);
+    background: var(--bg);
     box-shadow: var(--sombra);
   }
   .nav__panel-link {

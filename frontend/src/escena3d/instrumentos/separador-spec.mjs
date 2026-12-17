@@ -107,13 +107,18 @@ export function pintarOndasSeparador(c, W, H, estado) {
 export function pintarPlacaSeparador(c, estado) {
   c.save();
   c.scale(DPR, DPR);
+  pintarBarraSeparador(c);
+  pintarCabeceraSeparador(c, estado);
+  pintarCanalesSeparador(c);
+  c.restore();
+}
 
+function pintarBarraSeparador(c) {
   c.fillStyle = '#ffffff';
   c.fillRect(0, 0, ANCHO, ALTO);
   c.strokeStyle = TINTA;
   c.lineWidth = 1.6;
   c.strokeRect(1, 1, ANCHO - 2, ALTO - 2);
-
   // Barra de ventana (26 px).
   c.lineWidth = 1.2;
   c.beginPath();
@@ -127,7 +132,6 @@ export function pintarPlacaSeparador(c, estado) {
   c.fillText('SEPARADOR  //  WANDORIUS  v0.1.0', 14, 13.5);
   c.textAlign = 'right';
   c.fillText('—    ×', ANCHO - 18, 13.5);
-
   // Barra de estado (34 px): el aviso de dónde se guardan los WAV, a la izquierda.
   c.strokeStyle = TINTA;
   c.lineWidth = 1;
@@ -138,9 +142,11 @@ export function pintarPlacaSeparador(c, estado) {
   c.textAlign = 'left';
   c.font = '9.5px "Departure Mono", monospace';
   c.fillStyle = '#8a8a90';
-  c.fillText('LOS WAV SE GUARDAN EN AUDIOS\\SEPARADOS', 14, 43.5);
+  c.fillText('LOS WAV SE GUARDAN EN AUDIOS\SEPARADOS', 14, 43.5);
   c.fillStyle = TINTA;
+}
 
+function pintarCabeceraSeparador(c, estado) {
   // Cabecera del audio abierto: carátula cuadrada de 34 px y el nombre con su carpeta.
   c.strokeStyle = TINTA;
   c.lineWidth = 1.1;
@@ -154,9 +160,8 @@ export function pintarPlacaSeparador(c, estado) {
   c.fillText('NOCHE EN LA ORILLA', 108, 82);
   c.font = '9.5px "Departure Mono", monospace';
   c.fillStyle = '#8a8a90';
-  c.fillText('AUDIOS\\SEPARADOS\\NOCHE EN LA ORILLA', 108, 96);
+  c.fillText('AUDIOS\SEPARADOS\NOCHE EN LA ORILLA', 108, 96);
   c.fillStyle = TINTA;
-
   // Barra de transporte: tiempo y línea de tiempo rellena, separada por su filete.
   c.beginPath();
   c.moveTo(0, 126);
@@ -171,7 +176,9 @@ export function pintarPlacaSeparador(c, estado) {
   c.strokeRect(carrilX, 111, carrilW, 10);
   c.fillStyle = TINTA;
   c.fillRect(carrilX, 111, carrilW * estado.posicion, 10);
+}
 
+function pintarCanalesSeparador(c) {
   // Columna de los canales: su filete vertical y las pistas que se muestran.
   c.strokeStyle = TINTA;
   c.lineWidth = 1.1;
@@ -179,7 +186,6 @@ export function pintarPlacaSeparador(c, estado) {
   c.moveTo(822, 150);
   c.lineTo(822, 840);
   c.stroke();
-
   PISTAS_SEPARADOR.forEach((p, i) => {
     const y = 150 + i * (FILA + HUECO);
     c.strokeStyle = SUAVE;
@@ -190,6 +196,4 @@ export function pintarPlacaSeparador(c, estado) {
     c.textAlign = 'left';
     c.fillText(p.nombre.toUpperCase(), 844, y + 16);
   });
-
-  c.restore();
 }

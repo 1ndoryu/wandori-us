@@ -8,6 +8,7 @@ pub mod error;
 pub mod estado;
 pub mod licencia;
 pub mod limite;
+pub mod repo;
 pub mod rutas;
 pub mod sesion;
 pub mod stripe;

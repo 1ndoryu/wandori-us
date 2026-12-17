@@ -12,8 +12,10 @@ use crate::error::{Api, Resultado};
 use crate::estado::Estado;
 use crate::licencia;
 use crate::sesion;
-use axum::extract::{DefaultBodyLimit, State};
+use axum::extract::{DefaultBodyLimit, Request, State};
 use axum::http::{HeaderMap, StatusCode};
+use axum::middleware::{self, Next};
+use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use axum_extra::extract::cookie::CookieJar;
@@ -39,6 +41,29 @@ pub fn router(estado: Estado) -> Router {
         .append_index_html_on_directories(true)
         .fallback(ServeFile::new(format!("{dir}/index.html")));
 
+    // Las escrituras pasan por `rate_limit`; las lecturas y las cuentas quedan
+    // fuera porque las cuentas ya llaman a `limitar` en cada manejador.
+    let escrituras = Router::new()
+        // Licencias y dispositivos
+        .route("/api/auth/plugin/authorize", post(plugin::autorizar))
+        .route("/api/auth/plugin/exchange", post(plugin::canjear))
+        .route("/api/licenses/refresh", post(plugin::renovar))
+        // Suscripción
+        .route("/api/billing/checkout", post(billing::checkout))
+        .route("/api/billing/portal", post(billing::portal))
+        .route("/api/webhooks/stripe", post(billing::webhook))
+        // Reportes de error de los plugins (12CA-10): cuerpo pequeño y sin sesión.
+        .route(
+            "/api/reports",
+            post(reportes::recibir).layer(DefaultBodyLimit::max(8 * 1024)),
+        )
+        .route(
+            "/api/admin/releases",
+            // Un instalador de 30 MB en base64 pasa de los 2 MB por defecto.
+            post(catalogo::subir_release).layer(DefaultBodyLimit::max(80 * 1024 * 1024)),
+        )
+        .route_layer(middleware::from_fn_with_state(estado.clone(), rate_limit));
+
     Router::new()
         .route("/api/health", get(salud))
         .route("/.well-known/wandorius-keys.json", get(plugin::claves))
@@ -50,34 +75,26 @@ pub fn router(estado: Estado) -> Router {
         .route("/api/auth/forgot-password", post(auth::olvide))
         .route("/api/auth/reset-password", post(auth::nueva_clave))
         .route("/api/me", get(auth::yo))
-        // Licencias y dispositivos
-        .route("/api/auth/plugin/authorize", post(plugin::autorizar))
-        .route("/api/auth/plugin/exchange", post(plugin::canjear))
-        .route("/api/licenses/refresh", post(plugin::renovar))
+        // Dispositivos (lectura y revocación)
         .route("/api/devices", get(plugin::dispositivos))
         .route("/api/devices/:id", delete(plugin::revocar))
-        // Suscripción
-        .route("/api/billing/checkout", post(billing::checkout))
-        .route("/api/billing/portal", post(billing::portal))
-        .route("/api/webhooks/stripe", post(billing::webhook))
         // Catálogo y descargas
         .route("/api/plugins", get(catalogo::plugins))
         .route("/api/releases/latest", get(catalogo::ultima))
-        // Reportes de error de los plugins (12CA-10): cuerpo pequeño y sin sesión.
-        .route(
-            "/api/reports",
-            post(reportes::recibir).layer(DefaultBodyLimit::max(8 * 1024)),
-        )
         .route("/api/plugins/:slug/changelog", get(catalogo::changelog))
         .route("/api/downloads/:artifact_id", get(catalogo::descargar))
-        .route(
-            "/api/admin/releases",
-            // Un instalador de 30 MB en base64 pasa de los 2 MB por defecto.
-            post(catalogo::subir_release).layer(DefaultBodyLimit::max(80 * 1024 * 1024)),
-        )
+        .merge(escrituras)
         .fallback_service(estaticos)
         .layer(TraceLayer::new_for_http())
         .with_state(estado)
+}
+
+/// Limitador de peticiones de escritura: mismas reglas por IP que `limitar`.
+async fn rate_limit(State(e): State<Estado>, peticion: Request, siguiente: Next) -> Response {
+    if let Err(err) = limitar(&e, peticion.headers()) {
+        return err.into_response();
+    }
+    siguiente.run(peticion).await
 }
 
 /// Health del plan: `db: "ok"` solo si Postgres responde. Nunca devuelve 500:

@@ -34,8 +34,10 @@ const GOLPES = [
   [8, 5, 0.7], [8, 13, 0.7],
   [9, 0, 0.9],
 ];
-export const EVENTOS = [];
-for (let c = 0; c < 4; c++) for (const [pi, paso, vel] of GOLPES) EVENTOS.push([pi, c * 16 + paso, vel]);
+// Cuatro compases fijos de la demo: la colección nace llena y no crece después.
+export const EVENTOS = Object.freeze(
+  [0, 1, 2, 3].flatMap((c) => GOLPES.map(([pi, paso, vel]) => [pi, c * 16 + paso, vel])),
+);
 
 /** Perillas de la banda de globales, en píxeles de 1120×820. */
 export const PERILLAS_PULSO = [

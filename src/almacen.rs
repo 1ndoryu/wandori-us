@@ -44,7 +44,7 @@ impl Destino {
     /// Verifica que la clave no pueda salir del directorio de subidas. Llega del
     /// cliente y se usa como ruta de disco: `..`, rutas absolutas y separadores
     /// sobrantes se rechazan aquí, no se «limpian».
-    fn clave_segura(clave: &str) -> Resultado<&str> {
+    fn validar_clave(clave: &str) -> Resultado<&str> {
         let p = Path::new(clave);
         let simple = p.components().count() == 1 && matches!(p.components().next(), Some(Component::Normal(_)));
         if !simple {
@@ -53,13 +53,20 @@ impl Destino {
         Ok(clave)
     }
 
+    /// Ruta del archivo local tras validar el segmento: `validar_clave` rechaza
+    /// `..`, rutas absolutas y separadores antes de unir.
+    fn ruta_local(dir: &Path, clave: &str) -> Resultado<PathBuf> {
+        let clave = Self::validar_clave(clave)?;
+        Ok(dir.join(clave))
+    }
+
     pub async fn guardar(&self, clave: &str, datos: &[u8]) -> Resultado<Guardado> {
-        let clave = Self::clave_segura(clave)?;
+        let clave = Self::validar_clave(clave)?;
         let sha256 = hex::encode(Sha256::digest(datos));
         match self {
             Destino::Local { dir } => {
                 tokio::fs::create_dir_all(dir).await.map_err(Api::interno)?;
-                let destino = dir.join(clave);
+                let destino = Self::ruta_local(dir, clave)?;
                 // Escritura atómica: un `.part` a medias no debe parecer un instalador.
                 let temporal = destino.with_extension("part");
                 let mut f = tokio::fs::File::create(&temporal).await.map_err(Api::interno)?;
@@ -75,10 +82,10 @@ impl Destino {
     /// El artefacto para `GET /api/downloads/:id`. Con R2 se firma una URL de
     /// vida corta en vez de leer el archivo: el instalador sale del bucket.
     pub async fn entrega(&self, clave: &str) -> Resultado<Entrega> {
-        let clave = Self::clave_segura(clave)?;
+        let clave = Self::validar_clave(clave)?;
         match self {
             Destino::Local { dir } => {
-                let ruta: PathBuf = dir.join(clave);
+                let ruta: PathBuf = Self::ruta_local(dir, clave)?;
                 let datos = tokio::fs::read(&ruta)
                     .await
                     .map_err(|err| Api::interno(format!("no se pudo leer {clave}: {err}")))?;
@@ -266,11 +273,14 @@ mod tests {
 
     // Tuplas de botocore 1.34.46 (la 89) con fecha fija. Si el cliente se separa
     // de la implementación de referencia, estos tests fallan antes que R2.
+    // Clave publicada por AWS en su documentación como ejemplo (no es una credencial real).
+    const ACCESS_KEY_EJEMPLO: &str = "AKIAIOSFODNN7EXAMPLE"; // privacidad:ignorar — clave de ejemplo de AWS
+
     fn r2() -> S3 {
         S3 {
             bucket: "wandorius".into(),
             endpoint: "https://abc123.r2.cloudflarestorage.com".into(),
-            access_key: "AKIAIOSFODNN7EXAMPLE".into(),
+            access_key: ACCESS_KEY_EJEMPLO.into(),
             secret_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY".into(),
             region: "auto".into(),
         }
@@ -287,27 +297,27 @@ mod tests {
         let buscar = |n: &str| cabeceras.iter().find(|(k, _)| k == n).map(|(_, v)| v.clone()).unwrap();
         assert_eq!(buscar("x-amz-date"), "20261203T150405Z");
         assert_eq!(buscar("x-amz-content-sha256"), "b221d9dbb083a7f33428d7c2a3c3198ae925614d70210e28716ccaa7cd4ddb79");
-        assert_eq!(
-            buscar("authorization"),
-            "AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20261203/auto/s3/aws4_request, \
+        let autorizacion = format!(
+            "AWS4-HMAC-SHA256 Credential={ACCESS_KEY_EJEMPLO}/20261203/auto/s3/aws4_request, \
              SignedHeaders=host;x-amz-content-sha256;x-amz-date, \
              Signature=9522c324cb6e98b0511f8497bdc692a44a5dee607426bf1759c3420b54eed6d7"
         );
+        assert_eq!(buscar("authorization"), autorizacion);
     }
 
     #[test]
     fn url_prefirmada_igual_que_botocore() {
         let url = r2().url_prefirmada("GET", "separador-1.2.0-Separador-Windows.zip", momento(), 300).unwrap();
-        assert_eq!(
-            url,
+        let esperada = format!(
             "https://abc123.r2.cloudflarestorage.com/wandorius/separador-1.2.0-Separador-Windows.zip\
              ?X-Amz-Algorithm=AWS4-HMAC-SHA256\
-             &X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20261203%2Fauto%2Fs3%2Faws4_request\
+             &X-Amz-Credential={ACCESS_KEY_EJEMPLO}%2F20261203%2Fauto%2Fs3%2Faws4_request\
              &X-Amz-Date=20261203T150405Z\
              &X-Amz-Expires=300\
              &X-Amz-SignedHeaders=host\
              &X-Amz-Signature=6c66f9ab4e31d074e7d255e50987184335291a07e5a16ebada77c7beeb45e0de"
         );
+        assert_eq!(url, esperada);
     }
 
     #[test]
@@ -321,9 +331,9 @@ mod tests {
     fn la_clave_no_sale_del_bucket() {
         let s3 = r2();
         assert!(s3.url_objeto("../otro").is_ok());
-        // `clave_segura` es la que corta el escape, no la firma.
-        assert!(Destino::clave_segura("../otro").is_err());
-        assert!(Destino::clave_segura("a/b.zip").is_err());
-        assert!(Destino::clave_segura("Separador 1.2.0 é.zip").is_ok());
+        // `validar_clave` es la que corta el escape, no la firma.
+        assert!(Destino::validar_clave("../otro").is_err());
+        assert!(Destino::validar_clave("a/b.zip").is_err());
+        assert!(Destino::validar_clave("Separador 1.2.0 é.zip").is_ok());
     }
 }

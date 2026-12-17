@@ -1,7 +1,6 @@
 import { ir } from '../adapters/navegacion';
-import { postApiAuthLogout } from '../api/generated/cuentas/cuentas';
 import type { Usuario } from '../api/generated/model';
-import { olvidarSesion } from '../hooks/useSesion';
+import { useCerrarSesion } from '../hooks/useCerrarSesion';
 import { useTextos } from '../hooks/useIdioma';
 import { ConmutadorIdioma } from './ConmutadorIdioma';
 import { MenuMovil } from './MenuMovil';
@@ -9,11 +8,7 @@ import { MenuMovil } from './MenuMovil';
 /** Barra superior de la portada. En las páginas interiores la pinta `MarcoPagina`. */
 export function MarcoNav({ usuario }: { usuario: Usuario | null }) {
   const t = useTextos({ en: {}, es: {} });
-  const cerrarSesion = async () => {
-    await postApiAuthLogout().catch(() => {});
-    olvidarSesion();
-    ir('/', true);
-  };
+  const cerrarSesion = useCerrarSesion();
 
   return (
     <header className="nav">

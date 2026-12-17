@@ -69,6 +69,34 @@ fn opcional(clave: &str) -> String {
     std::env::var(clave).unwrap_or_default()
 }
 
+/// R2 firma con la región `auto`; un vacío en el `.env` dejaría el ámbito de
+/// la firma sin región y R2 respondería SignatureDoesNotMatch.
+fn region_s3() -> String {
+    match opcional("S3_REGION").as_str() {
+        "" => "auto".to_string(),
+        otra => otra.to_string(),
+    }
+}
+
+fn leer_storage() -> Result<Storage, String> {
+    let storage = match opcional("STORAGE_MODE").as_str() {
+        "s3" => Storage::S3(S3 {
+            bucket: requerido("S3_BUCKET")?,
+            endpoint: requerido("S3_ENDPOINT")?,
+            access_key: requerido("S3_ACCESS_KEY")?,
+            secret_key: requerido("S3_SECRET_KEY")?,
+            region: region_s3(),
+        }),
+        _ => Storage::Local {
+            dir: opcional("UPLOADS_DIR").trim_end_matches('/').to_string(),
+        },
+    };
+    Ok(match storage {
+        Storage::Local { dir } if dir.is_empty() => Storage::Local { dir: "uploads/releases".into() },
+        otro => otro,
+    })
+}
+
 impl Config {
     pub fn desde_entorno() -> Result<Self, String> {
         let session_secret = requerido("SESSION_SECRET")?;
@@ -105,27 +133,7 @@ impl Config {
             _ => Mail::Log,
         };
 
-        let storage = match opcional("STORAGE_MODE").as_str() {
-            "s3" => Storage::S3(S3 {
-                bucket: requerido("S3_BUCKET")?,
-                endpoint: requerido("S3_ENDPOINT")?,
-                access_key: requerido("S3_ACCESS_KEY")?,
-                secret_key: requerido("S3_SECRET_KEY")?,
-                // R2 firma con la región `auto`; un vacío en el `.env` dejaría el
-                // ámbito de la firma sin región y R2 respondería SignatureDoesNotMatch.
-                region: match opcional("S3_REGION").as_str() {
-                    "" => "auto".to_string(),
-                    otra => otra.to_string(),
-                },
-            }),
-            _ => Storage::Local {
-                dir: opcional("UPLOADS_DIR").trim_end_matches('/').to_string(),
-            },
-        };
-        let storage = match storage {
-            Storage::Local { dir } if dir.is_empty() => Storage::Local { dir: "uploads/releases".into() },
-            otro => otro,
-        };
+        let storage = leer_storage()?;
 
         Ok(Self {
             database_url: requerido("DATABASE_URL")?,

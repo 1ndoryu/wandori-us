@@ -22,6 +22,51 @@ function formaRectRedondeado(THREE, w, h, r) {
   return s;
 }
 
+function crearCuerpoPerilla(THREE, rotor, mats, id, radio, altura) {
+  const rTop = radio * 0.9;
+  const rCh = radio * 0.96;
+  const rBase = radio * 1.01;
+  const perfil = [
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(rBase, 0),
+    new THREE.Vector2(rBase, altura * 0.14),
+    new THREE.Vector2(rCh, altura * 0.84),
+    new THREE.Vector2(rTop + (rCh - rTop) * 0.5, altura * 0.96),
+    new THREE.Vector2(rTop, altura),
+    new THREE.Vector2(0, altura),
+  ];
+  const cuerpo = new THREE.Mesh(new THREE.LatheGeometry(perfil, 26), mats.perillaReposo);
+  cuerpo.castShadow = true;
+  cuerpo.receiveShadow = true;
+  cuerpo.userData = { tipo: 'perilla', id };
+  rotor.add(cuerpo);
+  return cuerpo;
+}
+
+function crearEstriasPerilla(THREE, rotor, mats, radio, altura, numEstrias) {
+  const instEstrias = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.006, altura * 0.64, 0.005),
+    mats.estriaPerilla,
+    numEstrias
+  );
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < numEstrias; i++) {
+    const a = (i / numEstrias) * Math.PI * 2;
+    dummy.position.set(Math.sin(a) * radio * 0.985, altura * 0.48, Math.cos(a) * radio * 0.985);
+    dummy.rotation.set(0, a, 0);
+    dummy.updateMatrix();
+    instEstrias.setMatrixAt(i, dummy.matrix);
+  }
+  instEstrias.instanceMatrix.needsUpdate = true;
+  rotor.add(instEstrias);
+}
+
+function crearFaldonPerilla(THREE, rotor, mats, radio) {
+  const faldon = new THREE.Mesh(new THREE.CylinderGeometry(radio * 1.04, radio * 1.08, 0.046, 26), mats.faldonHero);
+  faldon.position.y = 0.023;
+  rotor.add(faldon);
+}
+
 export function crearPerilla3D(THREE, spec) {
   const {
     id,
@@ -55,49 +100,9 @@ export function crearPerilla3D(THREE, spec) {
   rotor.position.y = 0.014;
   grupo.add(rotor);
 
-  const rTop = radio * 0.9;
-  const rCh = radio * 0.96;
-  const rBase = radio * 1.01;
-  const perfil = [
-    new THREE.Vector2(0, 0),
-    new THREE.Vector2(rBase, 0),
-    new THREE.Vector2(rBase, altura * 0.14),
-    new THREE.Vector2(rCh, altura * 0.84),
-    new THREE.Vector2(rTop + (rCh - rTop) * 0.5, altura * 0.96),
-    new THREE.Vector2(rTop, altura),
-    new THREE.Vector2(0, altura),
-  ];
-  const cuerpo = new THREE.Mesh(new THREE.LatheGeometry(perfil, 26), mats.perillaReposo);
-  cuerpo.castShadow = true;
-  cuerpo.receiveShadow = true;
-  cuerpo.userData = { tipo: 'perilla', id };
-  rotor.add(cuerpo);
-
-  const numEstrias = hero ? 24 : diametroPx <= 30 ? 14 : 18;
-  const instEstrias = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(0.006, altura * 0.64, 0.005),
-    mats.estriaPerilla,
-    numEstrias
-  );
-  const dummy = new THREE.Object3D();
-  for (let i = 0; i < numEstrias; i++) {
-    const a = (i / numEstrias) * Math.PI * 2;
-    dummy.position.set(Math.sin(a) * radio * 0.985, altura * 0.48, Math.cos(a) * radio * 0.985);
-    dummy.rotation.set(0, a, 0);
-    dummy.updateMatrix();
-    instEstrias.setMatrixAt(i, dummy.matrix);
-  }
-  instEstrias.instanceMatrix.needsUpdate = true;
-  rotor.add(instEstrias);
-
-  if (hero) {
-    const faldon = new THREE.Mesh(
-      new THREE.CylinderGeometry(radio * 1.04, radio * 1.08, 0.046, 26),
-      mats.faldonHero
-    );
-    faldon.position.y = 0.023;
-    rotor.add(faldon);
-  }
+  const cuerpo = crearCuerpoPerilla(THREE, rotor, mats, id, radio, altura);
+  crearEstriasPerilla(THREE, rotor, mats, radio, altura, hero ? 24 : diametroPx <= 30 ? 14 : 18);
+  if (hero) crearFaldonPerilla(THREE, rotor, mats, radio);
 
   const largoMarca = radio * 0.58;
   const marca = new THREE.Mesh(
@@ -184,6 +189,44 @@ export function crearFader3D(THREE, spec) {
   };
 }
 
+function pintarEtiquetaBoton(THREE, texto, anchoPx, altoPx, fuentePx, inv) {
+  const cv = crearCanvas2d(Math.max(96, Math.round(anchoPx * 3)), Math.max(64, Math.round(altoPx * 3)));
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (texto) {
+    ctx.fillStyle = inv ? '#ffffff' : '#1a1a1d';
+    const tamPx = Math.round(fuentePx * 1.08) + 6;
+    ctx.font = `bold ${tamPx}px "Departure Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(texto.toUpperCase(), cv.width / 2, cv.height / 2 + 1, cv.width * 0.9);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
+  return tex;
+}
+
+function crearCapaBoton(THREE, mats, opciones) {
+  const { w, d, bisel, altura, activo, tipo, id } = opciones;
+  const shapeCap = formaRectRedondeado(THREE, w - bisel * 2, d - bisel * 2, 0.014);
+  const geoCap = new THREE.ExtrudeGeometry(shapeCap, {
+    depth: altura,
+    bevelEnabled: true,
+    bevelThickness: bisel,
+    bevelSize: bisel,
+    bevelSegments: 1,
+    curveSegments: 3,
+  });
+  geoCap.rotateX(Math.PI / 2);
+  geoCap.translate(0, -bisel, 0);
+  const cuerpoCap = new THREE.Mesh(geoCap, activo ? mats.botonActivo : mats.botonReposo);
+  cuerpoCap.receiveShadow = true;
+  cuerpoCap.userData = { tipo, id };
+  return cuerpoCap;
+}
+
 export function crearBoton3D(THREE, spec) {
   const {
     id,
@@ -214,44 +257,11 @@ export function crearBoton3D(THREE, spec) {
   grupo.add(pivoteTecla);
 
   const bisel = Math.min(0.011, w * 0.09, d * 0.14);
-  const shapeCap = formaRectRedondeado(THREE, w - bisel * 2, d - bisel * 2, 0.014);
-  const geoCap = new THREE.ExtrudeGeometry(shapeCap, {
-    depth: altura,
-    bevelEnabled: true,
-    bevelThickness: bisel,
-    bevelSize: bisel,
-    bevelSegments: 1,
-    curveSegments: 3,
-  });
-  geoCap.rotateX(Math.PI / 2);
-  geoCap.translate(0, -bisel, 0);
-
-  const cuerpoCap = new THREE.Mesh(geoCap, activo ? mats.botonActivo : mats.botonReposo);
-  cuerpoCap.receiveShadow = true;
-  cuerpoCap.userData = { tipo, id };
+  const cuerpoCap = crearCapaBoton(THREE, mats, { w, d, bisel, altura, activo, tipo, id });
   pivoteTecla.add(cuerpoCap);
 
-  const pintarEtiqueta = (inv) => {
-    const cv = crearCanvas2d(Math.max(96, Math.round(anchoPx * 3)), Math.max(64, Math.round(altoPx * 3)));
-    const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    if (texto) {
-      ctx.fillStyle = inv ? '#ffffff' : '#1a1a1d';
-      const tamPx = Math.round(fuentePx * 1.08) + 6;
-      ctx.font = `bold ${tamPx}px "Departure Mono", monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(texto.toUpperCase(), cv.width / 2, cv.height / 2 + 1, cv.width * 0.9);
-    }
-    const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.generateMipmaps = false;
-    tex.minFilter = THREE.LinearFilter;
-    return tex;
-  };
-
-  const matTxtReposo = new THREE.MeshStandardMaterial({ map: pintarEtiqueta(false), transparent: true, roughness: 0.56, envMapIntensity: 0.4 });
-  const matTxtActivo = new THREE.MeshStandardMaterial({ map: pintarEtiqueta(true), transparent: true, roughness: 0.4, envMapIntensity: 0.25 });
+  const matTxtReposo = new THREE.MeshStandardMaterial({ map: pintarEtiquetaBoton(THREE, texto, anchoPx, altoPx, fuentePx, false), transparent: true, roughness: 0.56, envMapIntensity: 0.4 });
+  const matTxtActivo = new THREE.MeshStandardMaterial({ map: pintarEtiquetaBoton(THREE, texto, anchoPx, altoPx, fuentePx, true), transparent: true, roughness: 0.4, envMapIntensity: 0.25 });
 
   const planoTxt = new THREE.Mesh(
     new THREE.PlaneGeometry(Math.max(0.04, w - bisel * 2.2), Math.max(0.04, d - bisel * 2.2)),
